@@ -48,18 +48,16 @@ class NetworkHelper(
     }
     // Tachidesk <--
 
-    private val userAgent =
-        MutableStateFlow(
-            "Mozilla/5.0 (Linux; Android 10; K) " +
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36",
-        )
+    // Komikku Desktop: the UA of the embedded Chromium, so that a Cloudflare challenge solved in the WebView
+    // gives cookies that stay valid for the extensions (cf_clearance is bound to the UA and the client hints).
+    private val userAgent = MutableStateFlow(komikku.desktop.core.webview.Platform.chromiumUserAgent)
     val userAgentFlow = userAgent.asStateFlow()
 
     fun defaultUserAgentProvider(): String = userAgent.value
 
     /** Overrides the default user agent (setting in Komikku Desktop). */
     fun setUserAgent(value: String) {
-        if (value.isNotBlank()) userAgent.value = value
+        userAgent.value = value.ifBlank { komikku.desktop.core.webview.Platform.chromiumUserAgent }
     }
 
     init {

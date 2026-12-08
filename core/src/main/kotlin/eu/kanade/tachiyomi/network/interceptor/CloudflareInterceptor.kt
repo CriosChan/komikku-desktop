@@ -54,7 +54,7 @@ class CloudflareInterceptor(
         }
 
         if (!CoreConfig.flareSolverrEnabled.value) {
-            throw IOException("Cloudflare bypass currently disabled")
+            throw IOException("Protection Cloudflare : ouvrez la source dans la WebView pour passer le défi, puis réessayez (ou activez FlareSolverr)")
         }
 
         logger.debug { "Cloudflare anti-bot is on, CloudflareInterceptor is kicking in..." }

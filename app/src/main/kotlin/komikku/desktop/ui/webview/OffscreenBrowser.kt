@@ -57,6 +57,7 @@ import java.awt.Rectangle
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
+import komikku.desktop.core.webview.Platform
 import kotlin.math.roundToInt
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -72,6 +73,7 @@ class OffscreenBrowser private constructor(
     private val client: CefClient,
     private val initialUrl: String,
     private val interceptUrl: ((String) -> Boolean)?,
+    private val userAgent: String?,
 ) {
     var frame by mutableStateOf<ImageBitmap?>(null)
         private set
@@ -221,6 +223,8 @@ class OffscreenBrowser private constructor(
                     loading = isLoading
                     canGoBack = back
                     canGoForward = forward
+                    // A solved challenge (cf_clearance…) is usable by the extensions right away, without leaving.
+                    if (!isLoading) copyCookiesToHttpClient()
                 }
 
                 override fun onLoadError(
@@ -252,8 +256,16 @@ class OffscreenBrowser private constructor(
         client.addLifeSpanHandler(
             object : CefLifeSpanHandlerAdapter() {
                 override fun onAfterCreated(b: CefBrowser) {
-                    // Same user agent as the HTTP client, so that Cloudflare cookies stay valid for the extensions.
-                    val ua = AppContainer.network.defaultUserAgentProvider()
+                    // Same user agent as the HTTP client (or the source), so that Cloudflare cookies stay valid
+                    // for the extensions. By default it is Chromium's own UA: no override, so the client hints and
+                    // the iframes (Turnstile) see exactly the same browser.
+                    val ua = userAgent ?: AppContainer.network.defaultUserAgentProvider()
+                    if (ua == Platform.chromiumUserAgent) {
+                        browserReady = true
+                        b.loadURL(initialUrl)
+                        return
+                    }
+                    logger.info { "WebView with an overridden user agent, Cloudflare challenges may fail: $ua" }
                     val args = """{"userAgent": ${JsonPrimitive(ua)}}"""
                     b.devToolsClient.executeDevToolsMethod("Emulation.setUserAgentOverride", args).whenComplete { _, ex ->
                         if (ex != null) logger.warn(ex) { "Failed to set the user agent" }
@@ -389,10 +401,11 @@ class OffscreenBrowser private constructor(
         suspend fun create(
             url: String,
             interceptUrl: ((String) -> Boolean)? = null,
+            userAgent: String? = null,
         ): OffscreenBrowser {
             val client = CefHelper.createClient()
             CoreBootstrap.syncCookiesToCef()
-            return OffscreenBrowser(client, url, interceptUrl)
+            return OffscreenBrowser(client, url, interceptUrl, userAgent)
         }
 
         /** Copies every Chromium cookie into the OkHttp cookie store used by the extensions. */

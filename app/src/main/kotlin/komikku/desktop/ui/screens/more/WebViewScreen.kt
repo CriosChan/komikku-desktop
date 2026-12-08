@@ -1,5 +1,6 @@
 package komikku.desktop.ui.screens.more
 
+import eu.kanade.tachiyomi.source.online.HttpSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -48,7 +49,6 @@ import kotlinx.coroutines.withTimeout
  * Embedded Chromium, rendered off-screen inside the window. Mostly used to pass Cloudflare or log in to a site:
  * cookies are copied to the extensions' HTTP client when leaving the screen.
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun WebViewScreen(
     url: String,
@@ -70,7 +70,12 @@ fun WebViewScreen(
         initialUrl = url,
         browser = browser,
         create = {
-            OffscreenBrowser.create(url).also {
+            // Like Mihon: the WebView of a source uses the User-Agent the source sends, so cookies match its requests.
+            val sourceUa =
+                sourceId?.let { id ->
+                    runCatching { (AppContainer.sourceManager.get(id) as? HttpSource)?.headers?.get("User-Agent") }.getOrNull()
+                }
+            OffscreenBrowser.create(url, userAgent = sourceUa).also {
                 holder[0] = it
                 browser = it
             }

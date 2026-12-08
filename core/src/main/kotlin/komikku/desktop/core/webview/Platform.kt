@@ -18,6 +18,23 @@ object Platform {
     val current: PlatformInfo by lazy {
         PlatformInfo(OS.from(System.getProperty("os.name")), ARCH.from(System.getProperty("os.arch")))
     }
+
+    /** Major version of the Chromium shipped with the JCEF runtime. */
+    val chromiumMajor: String = CEFManager.JCEF_VERSION.substringAfter("chromium-").substringBefore('.')
+
+    /**
+     * Default User-Agent of the embedded Chromium (reduced UA, as sent by desktop Chrome), so that the WebView
+     * needs no override: an overridden UA no longer matches the client hints and Cloudflare rejects the challenge.
+     */
+    val chromiumUserAgent: String by lazy {
+        val system =
+            when (current.os) {
+                OS.WINDOWS -> "Windows NT 10.0; Win64; x64"
+                OS.MACOS -> "Macintosh; Intel Mac OS X 10_15_7"
+                OS.LINUX -> "X11; Linux x86_64"
+            }
+        "Mozilla/5.0 ($system) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromiumMajor.0.0.0 Safari/537.36"
+    }
 }
 
 enum class OS(
