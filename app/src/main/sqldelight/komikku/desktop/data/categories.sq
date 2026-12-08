@@ -1,0 +1,39 @@
+import kotlin.Boolean;
+
+CREATE TABLE categories(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    sort INTEGER NOT NULL,
+    flags INTEGER NOT NULL DEFAULT 0,
+    hidden INTEGER AS Boolean NOT NULL DEFAULT 0
+);
+
+-- Default (system) category, id 0, like Mihon
+INSERT OR IGNORE INTO categories(_id, name, sort, flags, hidden) VALUES (0, '', -1, 0, 0);
+
+getAll:
+SELECT * FROM categories ORDER BY sort;
+
+getByName:
+SELECT * FROM categories WHERE name = :name LIMIT 1;
+
+insert:
+INSERT INTO categories(name, sort, flags, hidden) VALUES (:name, :sort, :flags, 0);
+
+rename:
+UPDATE categories SET name = :name WHERE _id = :id;
+
+setSort:
+UPDATE categories SET sort = :sort WHERE _id = :id;
+
+setFlags:
+UPDATE categories SET flags = :flags WHERE _id = :id;
+
+setHidden:
+UPDATE categories SET hidden = :hidden WHERE _id = :id;
+
+delete:
+DELETE FROM categories WHERE _id = :id;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

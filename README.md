@@ -1,0 +1,98 @@
+# Komikku Desktop
+
+Portage bureau (Linux en priorité, x86_64 et arm64) de [Komikku](https://github.com/komikku-app/komikku),
+sans émulateur Android et sans serveur HTTP intermédiaire : une seule application JVM avec une interface
+Compose Multiplatform (Material 3).
+
+Les extensions Mihon/Tachiyomi tournent sur la JVM grâce à la couche de compatibilité Android de Suwayomi
+(`android-compat`, MPL 2.0). Quand le dépôt fournit un `jarUrl` (format `index.pb`/JSON récent, par exemple
+Keiyoushi), le JAR est téléchargé et chargé tel quel. Sinon (anciens dépôts `index.min.json`, APK installé à la
+main), l'APK est converti en JAR avec dex2jar.
+
+## Architecture
+
+| Module           | Rôle |
+|------------------|------|
+| `android-compat` | Implémentations JVM des API Android utilisées par les extensions (SharedPreferences, WebView via JCEF, `androidx.preference`, QuickJS → Rhino, etc.). Issu de Suwayomi. |
+| `core`           | Réseau (OkHttp, Cloudflare, DoH, proxy), API des sources, gestion des extensions (dépôts, installation, mises à jour, confiance), WebView Chromium chargée à la demande. |
+| `app`            | Application : base SQLite (SQLDelight), bibliothèque, mises à jour, historique, parcourir, recherche globale, migration, lecteur, téléchargements, sauvegardes `.tachibk`, paramètres. |
+
+## Prérequis
+
+- Un JDK 21 ou plus récent pour lancer Gradle. Le toolchain JDK 21 est téléchargé automatiquement si besoin.
+- Linux x86_64 ou aarch64. Windows et macOS devraient fonctionner, mais n'ont pas été testés.
+
+## Suivi et synchronisation
+
+- **Traqueurs** : MyAnimeList et AniList (Paramètres → Suivi, puis bouton « Suivi » sur la fiche d'un manga).
+  La connexion OAuth se fait dans la WebView intégrée avec les identifiants clients de Komikku. Si elle échoue,
+  on peut se connecter dans le navigateur système et coller l'adresse `komikku://…` de redirection.
+  La progression est envoyée automatiquement après la lecture.
+- **SyncYomi** : Paramètres → Synchronisation, avec le même serveur et la même clé API que Komikku Android.
+  Le contenu échangé est une sauvegarde Komikku complète. La fusion reprend celle de Komikku : versions par manga
+  et par chapitre, date de modification du favori, catégories par nom. Les champs que l'application ne gère pas
+  encore (métadonnées EH, mangas fusionnés, flux, préférences Android) sont conservés tels quels et renvoyés au
+  serveur.
+
+## Lancer
+
+```bash
+./gradlew :app:run
+```
+
+Données : `~/.local/share/KomikkuDesktop`. On peut les déplacer avec `KOMIKKU_DATA_DIR=/chemin ./gradlew :app:run`.
+
+Premier usage : onglet **Parcourir → Dépôts**, ajouter un dépôt d'extensions (URL `index.min.json`). Ensuite,
+installer des extensions depuis l'onglet **Extensions**.
+
+## Empaqueter
+
+```bash
+./gradlew :app:packageDeb          # .deb
+./gradlew :app:packageRpm          # .rpm
+./gradlew :app:packageAppImage     # dossier AppImage (runtime Java réduit avec jlink)
+./gradlew :app:packageUberJarForCurrentOS   # jar unique, nécessite un Java 21 installé
+```
+
+### arm64
+
+Compose Desktop (Skiko) publie des binaires `linux-arm64`. Le paquet est construit pour l'architecture de la
+machine qui lance la commande. Pour obtenir une version arm64, il suffit donc de lancer les mêmes commandes sur
+une machine ou un conteneur arm64 (Raspberry Pi 5, Ampere, `docker run --platform linux/arm64`…). Chromium
+(JetBrains Runtime + CEF) est téléchargé dans la bonne architecture au premier usage d'une WebView.
+
+## Tester une extension sans interface
+
+```bash
+./gradlew :core:smoke -PsmokeArgs="/tmp/komikku-smoke eu.kanade.tachiyomi.extension.all.mangadex"
+```
+
+Le test ajoute le dépôt par défaut, installe l'extension, puis récupère les populaires, les détails, la liste
+des pages et une image.
+
+## Raccourcis
+
+- Général : `Alt+←` ou bouton « précédent » de la souris pour revenir en arrière. `F11` pour le plein écran.
+  `Ctrl+F` pour rechercher dans la bibliothèque. `Ctrl+A` pour tout sélectionner.
+- Lecteur :
+  - `←`/`→` ou molette : changer de page.
+  - `N`/`P` : chapitre suivant/précédent.
+  - `M` : menu. `B` : marque-page. `F` : plein écran.
+  - `Ctrl+G` : aller à une page. `Échap` : quitter.
+
+## Limitations connues
+
+- Seuls MyAnimeList et AniList sont pris en charge comme traqueurs. Les suivis Kitsu, MangaUpdates, etc. sont
+  conservés dans les sauvegardes mais ne sont pas synchronisés.
+- La WebView intégrée ne gère pas encore les méthodes de saisie (IME) ni les touches mortes.
+- La source locale n'est pas encore disponible.
+- Les extensions qui dépendent d'API Android non émulées peuvent échouer.
+- Cloudflare : on peut utiliser FlareSolverr, ou ouvrir la WebView intégrée. Dans le second cas, les cookies sont
+  copiés vers l'application quand on la referme.
+- Le DNS over HTTPS et le proxy s'appliquent aux nouveaux clients HTTP. Le plus simple est de redémarrer
+  l'application après les avoir modifiés.
+
+## Licences
+
+Code dérivé de Komikku/Mihon : Apache 2.0 (`LICENSE`). Couche `android-compat` et code réseau repris de
+Suwayomi : MPL 2.0 (`LICENSE-MPL-2.0-Suwayomi`).

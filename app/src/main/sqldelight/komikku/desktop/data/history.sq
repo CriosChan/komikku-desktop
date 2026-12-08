@@ -1,0 +1,49 @@
+CREATE TABLE history(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    chapter_id INTEGER NOT NULL UNIQUE,
+    last_read INTEGER NOT NULL DEFAULT 0,
+    time_read INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY(chapter_id) REFERENCES chapters (_id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX history_history_chapter_id_index ON history(chapter_id);
+
+upsert:
+INSERT INTO history(chapter_id, last_read, time_read)
+VALUES (:chapterId, :lastRead, :timeRead)
+ON CONFLICT(chapter_id) DO UPDATE SET
+    last_read = :lastRead,
+    time_read = time_read + :timeRead;
+
+getByMangaId:
+SELECT H.* FROM history H JOIN chapters C ON C._id = H.chapter_id WHERE C.manga_id = :mangaId;
+
+-- Last read chapter of each manga
+recent:
+SELECT H._id AS historyId, H.last_read, H.time_read,
+    C._id AS chapterId, C.name AS chapterName, C.chapter_number, C.read, C.last_page_read,
+    M._id AS mangaId, M.title AS mangaTitle, M.source, M.thumbnail_url, M.cover_last_modified, M.favorite
+FROM history H
+JOIN chapters C ON C._id = H.chapter_id
+JOIN mangas M ON M._id = C.manga_id
+JOIN (
+    SELECT C2.manga_id AS mid, max(H2.last_read) AS maxRead
+    FROM history H2 JOIN chapters C2 ON C2._id = H2.chapter_id
+    GROUP BY C2.manga_id
+) AS L ON L.mid = M._id AND L.maxRead = H.last_read
+WHERE H.last_read > 0 AND M.title LIKE ('%' || :query || '%')
+ORDER BY H.last_read DESC
+LIMIT :limit;
+
+resetForManga:
+DELETE FROM history WHERE chapter_id IN (SELECT _id FROM chapters WHERE manga_id = :mangaId);
+
+resetById:
+UPDATE history SET last_read = 0 WHERE _id = :id;
+
+deleteAll:
+DELETE FROM history;
+
+totalReadTime:
+SELECT coalesce(sum(time_read), 0) FROM history;

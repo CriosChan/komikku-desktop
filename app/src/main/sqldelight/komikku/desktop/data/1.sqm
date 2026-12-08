@@ -1,0 +1,38 @@
+-- v1 -> v2: version counters and favorite timestamps used by the sync merge (same as Mihon/Komikku).
+ALTER TABLE mangas ADD COLUMN favorite_modified_at INTEGER;
+ALTER TABLE mangas ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mangas ADD COLUMN is_syncing INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapters ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapters ADD COLUMN is_syncing INTEGER NOT NULL DEFAULT 0;
+
+UPDATE mangas SET favorite_modified_at = date_added / 1000 WHERE favorite = 1 AND date_added > 0;
+UPDATE mangas SET favorite_modified_at = strftime('%s', 'now') WHERE favorite = 1 AND favorite_modified_at IS NULL;
+
+CREATE TRIGGER update_last_favorited_at_mangas
+AFTER UPDATE OF favorite ON mangas
+WHEN old.favorite <> new.favorite
+BEGIN
+  UPDATE mangas SET favorite_modified_at = strftime('%s', 'now') WHERE _id = new._id;
+END;
+
+CREATE TRIGGER update_manga_version AFTER UPDATE ON mangas
+BEGIN
+    UPDATE mangas SET version = version + 1
+    WHERE _id = new._id AND new.is_syncing = 0 AND (
+        new.url != old.url OR
+        new.description != old.description OR
+        new.favorite != old.favorite
+    );
+END;
+
+CREATE TRIGGER update_chapter_and_manga_version AFTER UPDATE ON chapters
+WHEN new.is_syncing = 0 AND (
+    new.read != old.read OR
+    new.bookmark != old.bookmark OR
+    new.last_page_read != old.last_page_read
+)
+BEGIN
+    UPDATE chapters SET version = version + 1 WHERE _id = new._id;
+    UPDATE mangas SET version = version + 1
+    WHERE _id = new.manga_id AND (SELECT is_syncing FROM mangas WHERE _id = new.manga_id) = 0;
+END;

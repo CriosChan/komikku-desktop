@@ -1,0 +1,154 @@
+import kotlin.Boolean;
+
+CREATE TABLE mangas(
+    _id INTEGER NOT NULL PRIMARY KEY,
+    source INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    artist TEXT,
+    author TEXT,
+    description TEXT,
+    genre TEXT,
+    title TEXT NOT NULL,
+    status INTEGER NOT NULL DEFAULT 0,
+    thumbnail_url TEXT,
+    favorite INTEGER AS Boolean NOT NULL DEFAULT 0,
+    last_update INTEGER NOT NULL DEFAULT 0,
+    initialized INTEGER AS Boolean NOT NULL DEFAULT 0,
+    viewer INTEGER NOT NULL DEFAULT 0,
+    chapter_flags INTEGER NOT NULL DEFAULT 0,
+    cover_last_modified INTEGER NOT NULL DEFAULT 0,
+    date_added INTEGER NOT NULL DEFAULT 0,
+    update_strategy INTEGER NOT NULL DEFAULT 0,
+    notes TEXT NOT NULL DEFAULT '',
+    favorite_modified_at INTEGER,
+    version INTEGER NOT NULL DEFAULT 0,
+    is_syncing INTEGER NOT NULL DEFAULT 0
+);
+
+-- Same triggers as Mihon/Komikku: needed by the sync (SyncYomi) merge.
+CREATE TRIGGER update_last_favorited_at_mangas
+AFTER UPDATE OF favorite ON mangas
+WHEN old.favorite <> new.favorite
+BEGIN
+  UPDATE mangas SET favorite_modified_at = strftime('%s', 'now') WHERE _id = new._id;
+END;
+
+CREATE TRIGGER update_manga_version AFTER UPDATE ON mangas
+BEGIN
+    UPDATE mangas SET version = version + 1
+    WHERE _id = new._id AND new.is_syncing = 0 AND (
+        new.url != old.url OR
+        new.description != old.description OR
+        new.favorite != old.favorite
+    );
+END;
+
+CREATE INDEX library_favorite_index ON mangas(favorite) WHERE favorite = 1;
+CREATE INDEX mangas_url_index ON mangas(url);
+CREATE INDEX idx_mangas_source ON mangas(source);
+
+getById:
+SELECT * FROM mangas WHERE _id = :id;
+
+getByUrlAndSource:
+SELECT * FROM mangas WHERE url = :url AND source = :source LIMIT 1;
+
+getFavorites:
+SELECT * FROM mangas WHERE favorite = 1;
+
+getFavoriteBySourceId:
+SELECT * FROM mangas WHERE favorite = 1 AND source = :source;
+
+getSourceIdsWithMangas:
+SELECT source, count(*) AS count FROM mangas GROUP BY source;
+
+library:
+SELECT M.*,
+    coalesce(C.total, 0) AS totalCount,
+    coalesce(C.readCount, 0) AS readCount,
+    coalesce(C.latestUpload, 0) AS latestUpload,
+    coalesce(C.fetchedAt, 0) AS chapterFetchedAt,
+    coalesce(C.lastRead, 0) AS lastRead,
+    coalesce(C.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(MC.category_id, 0) AS category
+FROM mangas M
+LEFT JOIN (
+    SELECT chapters.manga_id,
+        count(*) AS total,
+        sum(chapters.read) AS readCount,
+        max(chapters.date_upload) AS latestUpload,
+        max(history.last_read) AS lastRead,
+        max(chapters.date_fetch) AS fetchedAt,
+        sum(chapters.bookmark) AS bookmarkCount
+    FROM chapters
+    LEFT JOIN history ON chapters._id = history.chapter_id
+    GROUP BY chapters.manga_id
+) AS C ON M._id = C.manga_id
+LEFT JOIN mangas_categories AS MC ON MC.manga_id = M._id
+WHERE M.favorite = 1;
+
+insert:
+INSERT INTO mangas(source, url, artist, author, description, genre, title, status, thumbnail_url, favorite, last_update, initialized, viewer, chapter_flags, cover_last_modified, date_added, update_strategy, notes)
+VALUES (:source, :url, :artist, :author, :description, :genre, :title, :status, :thumbnailUrl, :favorite, :lastUpdate, :initialized, :viewer, :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :notes);
+
+updateDetails:
+UPDATE mangas SET
+    artist = :artist,
+    author = :author,
+    description = :description,
+    genre = :genre,
+    title = :title,
+    status = :status,
+    thumbnail_url = :thumbnailUrl,
+    update_strategy = :updateStrategy,
+    initialized = 1
+WHERE _id = :id;
+
+setFavorite:
+UPDATE mangas SET favorite = :favorite, date_added = :dateAdded WHERE _id = :id;
+
+setLastUpdate:
+UPDATE mangas SET last_update = :lastUpdate WHERE _id = :id;
+
+setViewer:
+UPDATE mangas SET viewer = :viewer WHERE _id = :id;
+
+setChapterFlags:
+UPDATE mangas SET chapter_flags = :flags WHERE _id = :id;
+
+setNotes:
+UPDATE mangas SET notes = :notes WHERE _id = :id;
+
+setCoverLastModified:
+UPDATE mangas SET cover_last_modified = :value WHERE _id = :id;
+
+migrateSource:
+UPDATE mangas SET source = :source, url = :url WHERE _id = :id;
+
+deleteNonFavoriteUnread:
+DELETE FROM mangas WHERE favorite = 0 AND _id NOT IN (
+    SELECT chapters.manga_id FROM chapters JOIN history ON chapters._id = history.chapter_id
+);
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+deleteNonFavorite:
+DELETE FROM mangas WHERE favorite = 0;
+
+deleteNonFavoriteWithoutRead:
+DELETE FROM mangas WHERE favorite = 0 AND _id NOT IN (SELECT DISTINCT manga_id FROM chapters WHERE read = 1);
+
+getMangasForSync:
+SELECT * FROM mangas WHERE favorite = 1 OR favorite_modified_at IS NOT NULL;
+
+syncUpdate:
+UPDATE mangas SET favorite = :favorite, date_added = :dateAdded, chapter_flags = :chapterFlags, viewer = :viewer,
+    notes = :notes, version = :version, is_syncing = 1
+WHERE _id = :id;
+
+setFavoriteModifiedAt:
+UPDATE mangas SET favorite_modified_at = :value WHERE _id = :id;
+
+resetIsSyncing:
+UPDATE mangas SET is_syncing = 0 WHERE is_syncing = 1;
