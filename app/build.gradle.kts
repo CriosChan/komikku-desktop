@@ -38,6 +38,13 @@ sqldelight {
 compose.desktop {
     application {
         mainClass = "komikku.desktop.MainKt"
+        // Package with the project's toolchain JDK (it has jlink/jpackage) rather than the JDK running Gradle,
+        // which may be a distro build without them.
+        javaHome =
+            javaToolchains
+                .launcherFor { languageVersion.set(JavaLanguageVersion.of(libs.versions.jvmTarget.get())) }
+                .get()
+                .metadata.installationPath.asFile.absolutePath
         jvmArgs += listOf(
             "-Xms64m",
             "-XX:+UseSerialGC",
@@ -47,10 +54,16 @@ compose.desktop {
             // JCEF (optional WebView) needs these on JBR/OpenJDK 17+
             "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
             "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",
-            "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
-            "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
-            "--add-opens=java.desktop/sun.awt.windows=ALL-UNNAMED",
         )
+        // Packages are built on their own OS, so only open the AWT packages that exist there (no JVM warnings).
+        val hostOs = System.getProperty("os.name").lowercase()
+        jvmArgs +=
+            when {
+                hostOs.startsWith("mac") ->
+                    listOf("--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED", "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED")
+                hostOs.startsWith("win") -> listOf("--add-opens=java.desktop/sun.awt.windows=ALL-UNNAMED")
+                else -> listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
+            }
 
         buildTypes.release.proguard {
             isEnabled.set(false)
