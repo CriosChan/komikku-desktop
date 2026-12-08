@@ -1,0 +1,23 @@
+# Fichiers repris de Komikku (même format que suwayomi.map).
+#
+# mode   local                                   amont
+copy	app/src/main/kotlin/eu/kanade/presentation/theme/colorscheme/	app/src/main/java/eu/kanade/presentation/theme/colorscheme/
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/DohProviders.kt	core/common/src/main/kotlin/eu/kanade/tachiyomi/network/DohProviders.kt
+
+# Sauvegardes / SyncYomi : numéros de champs protobuf et fusion à garder alignés.
+watch	app/src/main/kotlin/komikku/desktop/backup/BackupModels.kt	app/src/main/java/eu/kanade/tachiyomi/data/backup/models/
+watch	app/src/main/kotlin/komikku/desktop/backup/BackupManager.kt	app/src/main/java/eu/kanade/tachiyomi/data/backup/restore/
+watch	app/src/main/kotlin/komikku/desktop/backup/BackupManager.kt	app/src/main/java/eu/kanade/tachiyomi/data/backup/create/
+watch	app/src/main/kotlin/komikku/desktop/sync/SyncManager.kt	app/src/main/java/eu/kanade/tachiyomi/data/sync/
+
+# Traqueurs
+watch	app/src/main/kotlin/komikku/desktop/track/MyAnimeList.kt	app/src/main/java/eu/kanade/tachiyomi/data/track/myanimelist/
+watch	app/src/main/kotlin/komikku/desktop/track/Anilist.kt	app/src/main/java/eu/kanade/tachiyomi/data/track/anilist/
+watch	app/src/main/kotlin/komikku/desktop/track/Tracker.kt	app/src/main/java/eu/kanade/tachiyomi/data/track/Tracker.kt
+
+# Dépôts d'extensions
+watch	core/src/main/kotlin/komikku/desktop/core/extension/store/	data/src/main/java/mihon/data/extension/
+watch	core/src/main/kotlin/komikku/desktop/core/extension/ExtensionManager.kt	app/src/main/java/eu/kanade/tachiyomi/extension/
+
+# Base de données (schéma compatible avec les sauvegardes)
+watch	app/src/main/sqldelight/komikku/desktop/data/	data/src/main/sqldelight/tachiyomi/

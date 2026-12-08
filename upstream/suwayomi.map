@@ -1,0 +1,60 @@
+# Fichiers repris de Suwayomi-Server.
+# copy  : copie quasi identique, fusionnée automatiquement (fusion à 3 voies) par `upstream/sync.py update`.
+# watch : port adapté, les changements amont sont seulement signalés (diff dans upstream/pending/).
+# Un chemin qui finit par / désigne un dossier entier.
+#
+# mode   local                                   amont
+copy	android-compat/src/main/	AndroidCompat/src/main/
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/LICENSE	server/src/main/kotlin/eu/kanade/tachiyomi/LICENSE
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/HttpException.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/HttpException.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/JavaScriptEngine.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/JavaScriptEngine.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/MemoryCookieJar.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/MemoryCookieJar.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/OkHttpExtensions.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/OkHttpExtensions.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/PersistentCookieJar.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/PersistentCookieJar.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/PersistentCookieStore.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/PersistentCookieStore.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/ProgressListener.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/ProgressListener.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/ProgressResponseBody.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/ProgressResponseBody.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/Requests.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/Requests.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/CloudflareInterceptor.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/CloudflareInterceptor.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/RateLimitInterceptor.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/RateLimitInterceptor.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/SpecificHostRateLimitInterceptor.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/SpecificHostRateLimitInterceptor.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/UncaughtExceptionInterceptor.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/UncaughtExceptionInterceptor.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/UserAgentInterceptor.kt	server/src/main/kotlin/eu/kanade/tachiyomi/network/interceptor/UserAgentInterceptor.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/CatalogueSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/CatalogueSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/ConfigurableSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/ConfigurableSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/PreferenceScreen.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/PreferenceScreen.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/Source.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/Source.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/SourceFactory.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/SourceFactory.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/UnmeteredSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/UnmeteredSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/Filter.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/Filter.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/FilterList.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/FilterList.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/MangasPage.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/MangasPage.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/Page.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/SChapter.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/SChapter.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/SChapterImpl.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/SChapterImpl.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/SMangaUpdate.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/SMangaUpdate.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/model/UpdateStrategy.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/model/UpdateStrategy.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/online/HttpSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/online/ParsedHttpSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/online/ParsedHttpSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/source/online/ResolvableSource.kt	server/src/main/kotlin/eu/kanade/tachiyomi/source/online/ResolvableSource.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/JsoupExtensions.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/JsoupExtensions.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/PkceUtil.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/PkceUtil.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/chapter/ChapterRecognition.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/chapter/ChapterRecognition.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/chapter/ChapterSanitizer.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/chapter/ChapterSanitizer.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/lang/CoroutinesExtensions.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/lang/CoroutinesExtensions.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/lang/Hash.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/lang/Hash.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/lang/StringExtensions.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/lang/StringExtensions.kt
+copy	core/src/main/kotlin/eu/kanade/tachiyomi/util/storage/EpubFile.kt	server/src/main/kotlin/eu/kanade/tachiyomi/util/storage/EpubFile.kt
+copy	core/src/main/kotlin/komikku/desktop/core/extension/util/AndroidManifestParser.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/AndroidManifestParser.kt
+copy	core/src/main/kotlin/komikku/desktop/core/extension/util/BytecodeEditor.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/BytecodeEditor.kt
+copy	core/src/main/kotlin/komikku/desktop/core/extension/util/ChildFirstURLClassLoader.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/ChildFirstURLClassLoader.kt
+copy	core/src/main/kotlin/komikku/desktop/core/extension/util/PackageTools.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/PackageTools.kt
+copy	core/src/main/kotlin/komikku/desktop/core/extension/util/ResourceArscIconParser.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/ResourceArscIconParser.kt
+copy	core/src/main/kotlin/komikku/desktop/core/util/JsonObject.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/lang/JsonObject.kt
+copy	core/src/main/kotlin/komikku/desktop/core/util/RxCoroutineBridge.kt	server/src/main/kotlin/suwayomi/tachidesk/manga/impl/util/lang/RxCoroutineBridge.kt
+copy	core/src/main/kotlin/komikku/desktop/core/webview/CefManager.kt	server/src/main/kotlin/suwayomi/tachidesk/server/util/CEFManager.kt
+watch	core/src/main/kotlin/komikku/desktop/core/webview/Platform.kt	server/server-config/src/main/kotlin/suwayomi/tachidesk/server/util/Platform.kt
+watch	app/src/main/kotlin/komikku/desktop/ui/webview/OffscreenBrowser.kt	server/src/main/kotlin/suwayomi/tachidesk/global/impl/KcefWebView.kt

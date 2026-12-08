@@ -69,6 +69,28 @@ machine qui lance la commande. Pour obtenir une version arm64, il suffit donc de
 une machine ou un conteneur arm64 (Raspberry Pi 5, Ampere, `docker run --platform linux/arm64`…). Chromium
 (JetBrains Runtime + CEF) est téléchargé dans la bonne architecture au premier usage d'une WebView.
 
+## Suivre Komikku et Suwayomi
+
+Une partie du code vient de Komikku (thèmes, modèles de sauvegarde, SyncYomi, traqueurs, schéma de la base) et de
+Suwayomi-Server (`android-compat`, API des sources, réseau, chargement des extensions, CEF). Le dossier
+`upstream/` indique d'où vient chaque fichier et sur quel commit amont il est aligné :
+
+- `upstream.conf` : dépôts amont et commit de référence ;
+- `komikku.map`, `suwayomi.map` : correspondance fichier local ↔ fichier amont, en mode `copy` ou `watch`.
+
+```bash
+upstream/sync.py status                     # commits amont pas encore intégrés, par fichier
+upstream/sync.py update suwayomi --dry-run  # simulation
+upstream/sync.py update suwayomi            # applique, puis met à jour le commit de référence
+```
+
+- `copy` : fusion à 3 voies avec `git merge-file`. Nos modifications sont conservées et les conflits sont
+  marqués `<<<<<<<` dans le fichier.
+- `watch` : code réécrit pour le bureau. Le diff amont est déposé dans `upstream/pending/` pour être porté à la
+  main.
+
+Les écrans de Komikku dépendent d'Android et sont réécrits, ils ne sont donc pas suivis.
+
 ## Tester une extension sans interface
 
 ```bash
