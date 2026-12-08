@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Komikku
+GenericName=Manga reader
+GenericName[fr]=Lecteur de mangas
+Comment=Read manga with Mihon / Tachiyomi extensions
+Comment[fr]=Lire des mangas avec les extensions Mihon / Tachiyomi
+Exec=komikku-desktop
+Icon=app.komikku.KomikkuDesktop
+Terminal=false
+Categories=Graphics;Viewer;
+Keywords=manga;comic;reader;tachiyomi;mihon;
+StartupWMClass=komikku-desktop-MainKt

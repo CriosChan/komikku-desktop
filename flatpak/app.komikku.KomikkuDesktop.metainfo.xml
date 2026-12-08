@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.komikku.KomikkuDesktop</id>
+  <name>Komikku</name>
+  <summary>Manga reader using Mihon extensions</summary>
+  <summary xml:lang="fr">Lecteur de mangas utilisant les extensions Mihon</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0 AND MPL-2.0</project_license>
+  <developer id="app.komikku">
+    <name>Komikku Desktop</name>
+  </developer>
+  <description>
+    <p>Desktop port of Komikku. Runs Mihon / Tachiyomi extensions directly on the JVM, without an Android emulator.</p>
+    <p xml:lang="fr">Portage bureau de Komikku. Les extensions Mihon / Tachiyomi tournent directement sur la JVM, sans émulateur Android.</p>
+    <ul>
+      <li>Library, categories, updates, history and downloads</li>
+      <li>MyAnimeList and AniList tracking</li>
+      <li>SyncYomi synchronisation and Komikku backups</li>
+      <li>Embedded Chromium WebView for Cloudflare-protected sources</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">app.komikku.KomikkuDesktop.desktop</launchable>
+  <url type="homepage">https://github.com/komikku-app/komikku</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-08"/>
+  </releases>
+</component>

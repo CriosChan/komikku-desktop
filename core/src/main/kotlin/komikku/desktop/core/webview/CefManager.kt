@@ -161,6 +161,9 @@ object CEFManager {
                 LogSeverity.LOGSEVERITY_WARNING,
             ) { config ->
                 CoreConfig.buildSocksProxyUrl()?.let { config.appArgsAsList.add("--proxy-server=$it") }
+                // Chromium's own sandbox needs user namespaces / setuid, which Flatpak doesn't give: the Flatpak
+                // sandbox isolates the whole app instead.
+                if (System.getenv("FLATPAK_ID") != null) config.appArgsAsList.add("--no-sandbox")
 
                 // this is essentially https://github.com/JetBrains/jcef/blob/5b93e5b916068316f1c8e7f8a59bf958d5ffd6e1/java/org/cef/CefApp.java#L777
                 // we do this here because JCEF has no mechanism to tell us that initalization failed, they just record in an inaccessible future

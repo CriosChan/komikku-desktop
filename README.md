@@ -11,10 +11,10 @@ main), l'APK est converti en JAR avec dex2jar.
 
 ## Architecture
 
-| Module           | Rôle |
-|------------------|------|
-| `android-compat` | Implémentations JVM des API Android utilisées par les extensions (SharedPreferences, WebView via JCEF, `androidx.preference`, QuickJS → Rhino, etc.). Issu de Suwayomi. |
-| `core`           | Réseau (OkHttp, Cloudflare, DoH, proxy), API des sources, gestion des extensions (dépôts, installation, mises à jour, confiance), WebView Chromium chargée à la demande. |
+| Module           | Rôle                                                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `android-compat` | Implémentations JVM des API Android utilisées par les extensions (SharedPreferences, WebView via JCEF, `androidx.preference`, QuickJS → Rhino, etc.). Issu de Suwayomi.                |
+| `core`           | Réseau (OkHttp, Cloudflare, DoH, proxy), API des sources, gestion des extensions (dépôts, installation, mises à jour, confiance), WebView Chromium chargée à la demande.               |
 | `app`            | Application : base SQLite (SQLDelight), bibliothèque, mises à jour, historique, parcourir, recherche globale, migration, lecteur, téléchargements, sauvegardes `.tachibk`, paramètres. |
 
 ## Prérequis
@@ -61,6 +61,28 @@ installer des extensions depuis l'onglet **Extensions**.
 jpackage ne sait construire que pour le système sur lequel il tourne. Le workflow
 `.github/workflows/build.yml` construit donc chaque paquet sur sa machine (Linux x64/arm64, Windows x64,
 macOS arm64/x64). Un tag `v*` publie une release GitHub avec tous les paquets.
+
+### Flatpak
+
+```bash
+flatpak install --user flathub org.gnome.Platform//51   # une seule fois
+flatpak/build.sh                # → build/flatpak/komikku-desktop-<arch>.flatpak
+flatpak/build.sh --install      # construit et installe pour l'utilisateur courant
+flatpak run app.komikku.KomikkuDesktop
+```
+
+Le bundle reprend la distribution Compose (application et Java réduit) avec le runtime GNOME. Il ne demande ni
+`flatpak-builder` ni SDK. Points à connaître :
+
+- Les données sont dans `~/.var/app/app.komikku.KomikkuDesktop/data/KomikkuDesktop`. Pour réutiliser celles d'une
+  installation native :
+  `flatpak override --user --filesystem=~/.local/share/KomikkuDesktop --env=KOMIKKU_DATA_DIR=$HOME/.local/share/KomikkuDesktop app.komikku.KomikkuDesktop`
+- Accès fichiers limités à Téléchargements et Documents (sauvegardes, exports). On peut en ajouter avec
+  `flatpak override --user --filesystem=…`.
+- Chromium tourne avec `--no-sandbox` : son propre bac à sable ne fonctionne pas dans Flatpak, c'est celui de
+  Flatpak qui isole l'application.
+- Pour Flathub, il faudrait un manifeste qui compile depuis les sources, avec les dépendances Gradle déclarées hors
+  ligne. Ce n'est pas encore fait.
 
 ### arm64
 
