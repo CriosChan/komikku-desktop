@@ -1,6 +1,6 @@
 # Komikku Desktop
 
-Portage bureau (Linux en priorité, x86_64 et arm64) de [Komikku](https://github.com/komikku-app/komikku),
+Portage bureau (Linux, Windows et macOS ; x86_64 et arm64) de [Komikku](https://github.com/komikku-app/komikku),
 sans émulateur Android et sans serveur HTTP intermédiaire : une seule application JVM avec une interface
 Compose Multiplatform (Material 3).
 
@@ -40,7 +40,8 @@ main), l'APK est converti en JAR avec dex2jar.
 ./gradlew :app:run
 ```
 
-Données : `~/.local/share/KomikkuDesktop`. On peut les déplacer avec `KOMIKKU_DATA_DIR=/chemin ./gradlew :app:run`.
+Données : `~/.local/share/KomikkuDesktop` (Linux), `%LOCALAPPDATA%\KomikkuDesktop` (Windows),
+`~/Library/Application Support/KomikkuDesktop` (macOS). On peut les déplacer avec `KOMIKKU_DATA_DIR=/chemin ./gradlew :app:run`.
 
 Premier usage : onglet **Parcourir → Dépôts**, ajouter un dépôt d'extensions (URL `index.min.json`). Ensuite,
 installer des extensions depuis l'onglet **Extensions**.
@@ -51,8 +52,15 @@ installer des extensions depuis l'onglet **Extensions**.
 ./gradlew :app:packageDeb          # .deb
 ./gradlew :app:packageRpm          # .rpm
 ./gradlew :app:packageAppImage     # dossier AppImage (runtime Java réduit avec jlink)
+./gradlew :app:packageMsi          # Windows (.msi ; packageExe pour un .exe)
+./gradlew :app:packageDmg          # macOS
+./gradlew :app:packageDistributionForCurrentOS   # tous les formats du système courant
 ./gradlew :app:packageUberJarForCurrentOS   # jar unique, nécessite un Java 21 installé
 ```
+
+jpackage ne sait construire que pour le système sur lequel il tourne. Le workflow
+`.github/workflows/build.yml` construit donc chaque paquet sur sa machine (Linux x64/arm64, Windows x64,
+macOS arm64/x64). Un tag `v*` publie une release GitHub avec tous les paquets.
 
 ### arm64
 

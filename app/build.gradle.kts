@@ -49,6 +49,7 @@ compose.desktop {
             "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",
             "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
             "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
+            "--add-opens=java.desktop/sun.awt.windows=ALL-UNNAMED",
         )
 
         buildTypes.release.proguard {
@@ -56,7 +57,15 @@ compose.desktop {
         }
 
         nativeDistributions {
-            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
+            // Each format is only built on its own OS (jpackage can't cross-package): see .github/workflows/build.yml
+            targetFormats(
+                TargetFormat.Deb,
+                TargetFormat.Rpm,
+                TargetFormat.AppImage,
+                TargetFormat.Msi,
+                TargetFormat.Exe,
+                TargetFormat.Dmg,
+            )
             packageName = "komikku-desktop"
             packageVersion = "0.1.0"
             description = "Komikku manga reader for desktop"
@@ -81,6 +90,23 @@ compose.desktop {
                 shortcut = true
                 appCategory = "Graphics"
                 menuGroup = "Graphics"
+            }
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+                menu = true
+                menuGroup = "Komikku"
+                shortcut = true
+                perUserInstall = true
+                dirChooser = true
+                // Fixed so that new versions upgrade the existing install instead of installing side by side.
+                upgradeUuid = "6f0c3a52-7d1e-4b8a-9a43-2f5f2c1d9e71"
+            }
+            macOS {
+                iconFile.set(project.file("icons/icon.icns"))
+                bundleID = "app.komikku.desktop"
+                appCategory = "public.app-category.books"
+                // jpackage refuses a 0.x version for macOS bundles.
+                packageVersion = "1.0.0"
             }
         }
     }
