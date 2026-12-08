@@ -51,7 +51,6 @@ installer des extensions depuis l'onglet **Extensions**.
 ```bash
 ./gradlew :app:packageDeb          # .deb
 ./gradlew :app:packageRpm          # .rpm
-./gradlew :app:packageAppImage     # dossier AppImage (runtime Java réduit avec jlink)
 ./gradlew :app:packageMsi          # Windows (.msi ; packageExe pour un .exe)
 ./gradlew :app:packageDmg          # macOS
 ./gradlew :app:packageDistributionForCurrentOS   # tous les formats du système courant
