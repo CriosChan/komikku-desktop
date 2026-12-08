@@ -68,7 +68,11 @@ class MangaCoverFetcher(
         }
         val file = coverCache.file(url)
         if (file.exists() && file.length() > 0 && file.lastModified() >= data.lastModified) {
-            return SourceFetchResult(ImageSource(file.toOkioPath(), FileSystem.SYSTEM), null, DataSource.DISK)
+            // Older versions could store an antibot page (HTTP 200 + HTML) as a cover: drop it and download again.
+            if (isImage(file)) {
+                return SourceFetchResult(ImageSource(file.toOkioPath(), FileSystem.SYSTEM), null, DataSource.DISK)
+            }
+            file.delete()
         }
         val source = sourceManager.get(data.sourceId) as? HttpSource
         val client = source?.client ?: network.client
@@ -77,7 +81,15 @@ class MangaCoverFetcher(
             if (!response.isSuccessful) error("HTTP ${response.code}")
             val tmp = File(file.parentFile, file.name + ".tmp")
             response.body.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
-            tmp.renameTo(file)
+            // Some sites answer 200 with a challenge / error page: never cache it as a cover.
+            if (!isImage(tmp)) {
+                tmp.delete()
+                error("Ce n'est pas une image (${response.header("Content-Type") ?: "type inconnu"}), protection antibot ?")
+            }
+            if (!tmp.renameTo(file)) {
+                file.delete()
+                tmp.renameTo(file)
+            }
         }
         return SourceFetchResult(ImageSource(file.toOkioPath(), FileSystem.SYSTEM), null, DataSource.NETWORK)
     }
@@ -93,6 +105,25 @@ class MangaCoverFetcher(
             imageLoader: ImageLoader,
         ): Fetcher = MangaCoverFetcher(data, options, sourceManager, network, coverCache)
     }
+}
+
+/** Checks the magic number: JPEG, PNG, GIF, WebP, BMP, AVIF/HEIF and JPEG XL. */
+internal fun isImage(file: File): Boolean {
+    val h = ByteArray(16)
+    val n = runCatching { file.inputStream().use { it.readNBytes(h, 0, h.size) } }.getOrDefault(0)
+    if (n < 4) return false
+    fun at(
+        offset: Int,
+        vararg bytes: Int,
+    ) = n >= offset + bytes.size && bytes.indices.all { h[offset + it] == bytes[it].toByte() }
+    return at(0, 0xFF, 0xD8, 0xFF) ||
+        at(0, 0x89, 0x50, 0x4E, 0x47) ||
+        at(0, 0x47, 0x49, 0x46, 0x38) ||
+        (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) ||
+        at(0, 0x42, 0x4D) ||
+        at(4, 0x66, 0x74, 0x79, 0x70) ||
+        at(0, 0xFF, 0x0A) ||
+        at(4, 0x4A, 0x58, 0x4C, 0x20)
 }
 
 class PageImageFetcher(
