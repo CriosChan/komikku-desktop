@@ -58,8 +58,9 @@ installer des extensions depuis l'onglet **Extensions**.
 ```
 
 jpackage ne sait construire que pour le système sur lequel il tourne. Le workflow
-`.github/workflows/build.yml` construit donc chaque paquet sur sa machine (Linux x64/arm64, Windows x64,
-macOS arm64/x64). Un tag `v*` publie une release GitHub avec tous les paquets.
+`.github/workflows/build.yml` construit donc chaque paquet sur sa machine (Linux x64/arm64 avec Flatpak,
+Windows x64). Un tag `v*` publie une release GitHub avec tous les paquets. macOS n'est pas construit par le CI :
+`./gradlew :app:packageDmg` sur un Mac.
 
 ### Flatpak
 
