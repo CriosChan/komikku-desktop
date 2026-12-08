@@ -57,6 +57,7 @@ import java.awt.Rectangle
 import java.awt.event.KeyEvent
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
+import kotlin.math.roundToInt
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.swing.JPanel
@@ -337,10 +338,14 @@ class OffscreenBrowser private constructor(
         val x = (xPx / scale).toInt()
         val y = (yPx / scale).toInt()
         if (awt is MouseWheelEvent) {
+            // CEF takes the rotation as a pixel delta, positive = up; AWT gives notches, positive = down.
+            // One notch scrolls "scrollAmount" lines (3 by default) of ~40 px, like Chromium's native wheel.
+            val pixels = -awt.preciseWheelRotation * awt.scrollAmount.coerceAtLeast(1) * WHEEL_LINE_PX
+            val rotation = pixels.roundToInt().takeIf { it != 0 } ?: if (pixels > 0) 1 else -1
             browser.sendMouseWheelEvent(
                 MouseWheelEvent(
                     component, awt.id, awt.`when`, awt.modifiersEx, x, y, x, y, awt.clickCount, false,
-                    awt.scrollType, awt.scrollAmount, awt.wheelRotation, awt.preciseWheelRotation,
+                    MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, rotation, pixels,
                 ),
             )
         } else {
@@ -376,6 +381,8 @@ class OffscreenBrowser private constructor(
     }
 
     companion object {
+        private const val WHEEL_LINE_PX = 40.0
+
         private val logger = KotlinLogging.logger {}
 
         /** Starts CEF if needed (downloading it the first time) and creates a browser. */
