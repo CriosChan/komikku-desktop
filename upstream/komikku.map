@@ -21,3 +21,4 @@ watch	core/src/main/kotlin/komikku/desktop/core/extension/ExtensionManager.kt	ap
 
 # Base de données (schéma compatible avec les sauvegardes)
 watch	app/src/main/sqldelight/komikku/desktop/data/	data/src/main/sqldelight/tachiyomi/
+watch	core/src/main/kotlin/eu/kanade/tachiyomi/AppInfo.kt	app/src/main/java/eu/kanade/tachiyomi/AppInfo.kt

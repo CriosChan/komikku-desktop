@@ -1,6 +1,14 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.buildconfig)
+}
+
+buildConfig {
+    packageName("komikku.desktop.core")
+    useKotlinOutput { internalVisibility = false }
+    buildConfigField("VERSION_NAME", project.version.toString())
+    buildConfigField("VERSION_CODE", project.version.toString().split('.').fold(0) { acc, n -> acc * 100 + n.toInt() })
 }
 
 dependencies {
