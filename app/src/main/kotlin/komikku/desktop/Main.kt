@@ -1,5 +1,6 @@
 package komikku.desktop
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +18,7 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import komikku.desktop.input.Gamepad
 import komikku.desktop.ui.AppShell
 import komikku.desktop.ui.components.FilePicker
 import komikku.desktop.ui.components.KeyNav
@@ -88,9 +90,13 @@ fun main(args: Array<String>) {
                 }
             },
             // Arrows / Escape nothing consumed: focus moves and "back".
-            // Arrows / Escape nothing consumed: focus moves and "back".
             onKeyEvent = { event -> KeyNav.dispatchUnhandled(event) },
         ) {
+            val gamepad by prefs.nativeGamepad.flow.collectAsState()
+            DisposableEffect(window, gamepad) {
+                if (gamepad) Gamepad.start(window)
+                onDispose { Gamepad.stop() }
+            }
             val actions =
                 remember(window) {
                     object : WindowActions {

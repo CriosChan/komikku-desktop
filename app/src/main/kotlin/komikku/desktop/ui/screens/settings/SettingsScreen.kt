@@ -221,6 +221,13 @@ private fun ColumnScope.AppearanceSettings() {
     Text("Échelle de l'interface : ${(scale * 100).toInt()} %", style = MaterialTheme.typography.bodyLarge)
     Slider(scale, { prefs.uiScale.set((it * 20).toInt() / 20f) }, valueRange = 0.75f..2f, steps = 24)
     SwitchRow("Dates relatives", prefs.relativeTime, "« Aujourd'hui », « Hier »…")
+    SectionHeader("Manette")
+    SwitchRow(
+        "Manette native",
+        prefs.nativeGamepad,
+        "Croix : naviguer, A : valider, B : retour, X : menu / sélection, LB / RB : page, LT / RT : chapitre. " +
+            "À couper si Steam Input envoie déjà des touches clavier.",
+    )
 }
 
 @Composable

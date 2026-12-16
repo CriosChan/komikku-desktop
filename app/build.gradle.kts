@@ -22,6 +22,20 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
+
+    // Native gamepad (SDL3). Packages are built on their own OS/arch: only ship that platform's natives.
+    implementation(libs.lwjgl.core)
+    implementation(libs.lwjgl.sdl)
+    val os = System.getProperty("os.name").lowercase()
+    val arm = System.getProperty("os.arch") in setOf("aarch64", "arm64")
+    val natives =
+        when {
+            os.startsWith("win") -> if (arm) "natives-windows-arm64" else "natives-windows"
+            os.startsWith("mac") -> if (arm) "natives-macos-arm64" else "natives-macos"
+            else -> if (arm) "natives-linux-arm64" else "natives-linux"
+        }
+    runtimeOnly(variantOf(libs.lwjgl.core) { classifier(natives) })
+    runtimeOnly(variantOf(libs.lwjgl.sdl) { classifier(natives) })
 }
 
 sqldelight {

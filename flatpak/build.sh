@@ -50,6 +50,13 @@ install -Dm644 "$ROOT/flatpak/$APP_ID.desktop" "$files/share/applications/$APP_I
 install -Dm644 "$ROOT/flatpak/$APP_ID.metainfo.xml" "$files/share/metainfo/$APP_ID.metainfo.xml"
 install -Dm644 "$ROOT/app/src/main/resources/icon.png" "$files/share/icons/hicolor/128x128/apps/$APP_ID.png"
 
+# Gamepads (/dev/input): --device=input only exists since flatpak 1.15.6, older ones need --device=all.
+if printf '%s\n' 1.15.6 "$(flatpak --version | awk '{print $2}')" | sort -V -C; then
+    input_device=input
+else
+    input_device=all
+fi
+
 # - x11: AWT has no native Wayland backend yet (runs through XWayland).
 # - dri: GPU rendering of Skia.
 # - xdg-download / xdg-documents: backups, exports and the file dialogs.
@@ -59,6 +66,7 @@ flatpak build-finish "$OUT/app-dir" \
     --share=ipc \
     --socket=x11 \
     --device=dri \
+    --device="$input_device" \
     --filesystem=xdg-download \
     --filesystem=xdg-documents \
     --env=JDK_JAVA_OPTIONS=-Djava.util.prefs.userRoot=/var/config/java
