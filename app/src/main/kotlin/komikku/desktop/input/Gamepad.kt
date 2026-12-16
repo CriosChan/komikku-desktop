@@ -52,7 +52,8 @@ import kotlin.math.sign
  * keyboard (focus navigation, reader shortcuts):
  * - D-pad / left stick: arrows (repeated while held) — A: Enter — B / Back: Escape — X: Shift+Enter (secondary
  *   action: context menu, selection) — Y: B (bookmark in the reader) — Start: M (reader menu);
- * - LB / RB: Page Up / Page Down (previous / next page) — LT / RT: [ / ] (previous / next chapter);
+ * - LB / RB: Page Up / Page Down (previous / next page) — LT / RT: Left / Right arrows (repeated while held:
+ *   page turns following the reading direction, like the keyboard);
  * - right stick: scrolling (webtoon, lists).
  * Only sent while one of the app's windows has the focus.
  */
@@ -203,8 +204,8 @@ object Gamepad {
             SDL_GAMEPAD_AXIS_LEFTX -> stick(value, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT)
             SDL_GAMEPAD_AXIS_LEFTY -> stick(value, KeyEvent.VK_UP, KeyEvent.VK_DOWN)
             SDL_GAMEPAD_AXIS_RIGHTY -> rightStickY = value
-            SDL_GAMEPAD_AXIS_LEFT_TRIGGER -> trigger(KeyEvent.VK_OPEN_BRACKET, value)
-            SDL_GAMEPAD_AXIS_RIGHT_TRIGGER -> trigger(KeyEvent.VK_CLOSE_BRACKET, value)
+            SDL_GAMEPAD_AXIS_LEFT_TRIGGER -> trigger(axis, KeyEvent.VK_LEFT, value)
+            SDL_GAMEPAD_AXIS_RIGHT_TRIGGER -> trigger(axis, KeyEvent.VK_RIGHT, value)
         }
     }
 
@@ -226,16 +227,17 @@ object Gamepad {
     }
 
     private fun trigger(
+        axis: Int,
         key: Int,
         value: Float,
     ) {
-        val isDown = key in triggers
+        val isDown = axis in triggers
         if (!isDown && value > TRIGGER_PRESS) {
-            triggers += key
-            postKey(key, 0, true)
+            triggers += axis
+            direction(key, true)
         } else if (isDown && value < TRIGGER_PRESS / 2) {
-            triggers -= key
-            postKey(key, 0, false)
+            triggers -= axis
+            direction(key, false)
         }
     }
 

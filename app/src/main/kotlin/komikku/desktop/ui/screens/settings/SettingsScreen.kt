@@ -225,7 +225,7 @@ private fun ColumnScope.AppearanceSettings() {
     SwitchRow(
         "Manette native",
         prefs.nativeGamepad,
-        "Croix : naviguer, A : valider, B : retour, X : menu / sélection, LB / RB : page, LT / RT : chapitre. " +
+        "Croix : naviguer, A : valider, B : retour, X : menu / sélection, LB / RB : page, LT / RT : ← / →. " +
             "À couper si Steam Input envoie déjà des touches clavier.",
     )
 }

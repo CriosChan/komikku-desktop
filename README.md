@@ -110,7 +110,7 @@ Pour tester sur un PC : `gamescope -W 1920 -H 1080 -- flatpak run app.komikku.Ko
 Manette : laisser le modèle Steam Input « Manette » (par défaut pour un jeu non-Steam). L'application lit alors la
 manette elle-même (voir [Raccourcis](#raccourcis)). Avec un modèle qui envoie des touches clavier, couper
 Paramètres → Apparence → Manette native, sinon chaque appui compte double. Correspondances conseillées dans ce
-cas : croix → flèches, A → Entrée, B → Échap, X → Maj+Entrée, LB/RB → Page préc./suiv., LT/RT → `[`/`]`.
+cas : croix → flèches, A → Entrée, B → Échap, X → Maj+Entrée, LB/RB → Page préc./suiv., LT/RT → ←/→.
 Sous Steam, A sur un champ texte ouvre le clavier virtuel de Steam.
 
 ### arm64
@@ -160,7 +160,7 @@ des pages et une image.
   sélection d'un manga). Dans un champ texte, `↑`/`↓` en sortent.
 - Manette (SDL3, toute manette reconnue par SDL) : croix ou stick gauche pour naviguer, A valide, B revient en
   arrière, X fait l'action secondaire, stick droit fait défiler. Dans le lecteur : LB/RB page précédente/suivante,
-  LT/RT chapitre précédent/suivant, Y marque-page, Start menu. Désactivable dans Paramètres → Apparence.
+  LT/RT comme `←`/`→` (page selon le sens de lecture), Y marque-page, Start menu. Désactivable dans Paramètres → Apparence.
 - Lecteur :
   - `←`/`→` ou molette : changer de page.
   - `N`/`P` ou `]`/`[` : chapitre suivant/précédent. `Page préc.`/`Page suiv.` : page.
