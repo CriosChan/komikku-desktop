@@ -106,6 +106,8 @@ class SyncManager(
                 if (remote != null) {
                     _state.value = SyncState(running = true, message = "Application des données synchronisées…")
                     backupManager.restoreBackup(merged, sync = true)
+                    // From the other device's own data: the merged categories may carry this device's ids.
+                    backupManager.applyKomikkuPreferences(remote)
                 }
                 prefs.syncLastTimestamp.set(System.currentTimeMillis())
                 report("SYNC_SUCCESS")

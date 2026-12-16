@@ -128,7 +128,7 @@ object AppContainer {
             DownloadManager(downloadProvider, sourceManager, mangaRepository, chapterRepository, prefs, File(dataDir, "download_queue.json"))
         refreshManga = RefreshManga(sourceManager, mangaRepository, chapterRepository)
         libraryUpdater = LibraryUpdater(sourceManager, mangaRepository, categoryRepository, refreshManga, downloadManager, prefs)
-        backupManager = BackupManager(db, sourceRepository, sourceManager, extensionManager, File(dataDir, "backup_extras.pb"))
+        backupManager = BackupManager(db, sourceRepository, sourceManager, extensionManager, File(dataDir, "backup_extras.pb"), prefs)
         syncManager = komikku.desktop.sync.SyncManager(prefs, backupManager)
         trackerManager = komikku.desktop.track.TrackerManager(prefs, network, db)
 

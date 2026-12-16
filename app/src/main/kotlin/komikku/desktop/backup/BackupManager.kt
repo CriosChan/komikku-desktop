@@ -9,6 +9,8 @@ import komikku.desktop.data.Database
 import komikku.desktop.data.Mangas
 import komikku.desktop.data.Memo
 import komikku.desktop.data.SourceRepository
+import komikku.desktop.prefs.AppPreferences
+import komikku.desktop.prefs.Preference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +45,7 @@ class BackupManager(
     private val sourceManager: SourceManager,
     private val extensionManager: ExtensionManager,
     private val extrasFile: File,
+    private val prefs: AppPreferences,
 ) {
     private val logger = KotlinLogging.logger {}
     private val proto = ProtoBuf
@@ -280,7 +283,42 @@ class BackupManager(
 
     fun read(file: File): Backup = decode(file.readBytes())
 
-    suspend fun restore(file: File) = restoreBackup(read(file), sync = false)
+    suspend fun restore(file: File) {
+        val backup = read(file)
+        restoreBackup(backup, sync = false)
+        applyKomikkuPreferences(backup)
+    }
+
+    /**
+     * Applies the Komikku preferences of [backup] that also exist here: categories included / excluded from the
+     * library update. They are stored as category ids of the device that made [backup], so they are translated
+     * through its categories' names (the categories must already be restored).
+     */
+    fun applyKomikkuPreferences(backup: Backup) {
+        val byKey = backup.backupPreferences.associateBy { it.key }
+        val nameById = backup.backupCategories.filter { it.id != 0L }.associate { it.id to it.name }
+        val local = db.categoriesQueries.getAll().executeAsList()
+
+        fun translate(ids: Set<String>): Set<String> =
+            ids.mapNotNull { raw ->
+                val id = raw.toLongOrNull() ?: return@mapNotNull null
+                if (id == Category.UNCATEGORIZED_ID) return@mapNotNull raw
+                val name = nameById[id] ?: return@mapNotNull null
+                local.find { it._id != Category.UNCATEGORIZED_ID && it.name.equals(name, ignoreCase = true) }?._id?.toString()
+            }.toSet()
+
+        fun apply(
+            key: String,
+            target: Preference<Set<String>>,
+        ) {
+            val ids = (byKey[key]?.value as? StringSetPreferenceValue)?.value ?: return
+            // Ids that can't be translated (backup without category ids) would silently update everything.
+            if (ids.any { it != "0" } && nameById.isEmpty()) return
+            target.set(translate(ids))
+        }
+        apply("library_update_categories", prefs.libraryUpdateCategoriesIncluded)
+        apply("library_update_categories_exclude", prefs.libraryUpdateCategoriesExcluded)
+    }
 
     /**
      * Restores [backup]. With [sync], [backup] is the result of a sync merge: it is authoritative for the
