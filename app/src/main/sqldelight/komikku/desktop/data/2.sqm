@@ -1,0 +1,4 @@
+-- v2 -> v3: extension data attached to entries (SManga.memo / SChapter.memo, as JSON), like Mihon's migration 46.
+-- Some extensions (Asura Scans…) need it back to load a chapter.
+ALTER TABLE mangas ADD COLUMN memo TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE chapters ADD COLUMN memo TEXT NOT NULL DEFAULT '{}';

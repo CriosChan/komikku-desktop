@@ -16,6 +16,7 @@ CREATE TABLE chapters(
     last_modified_at INTEGER NOT NULL DEFAULT 0,
     version INTEGER NOT NULL DEFAULT 0,
     is_syncing INTEGER NOT NULL DEFAULT 0,
+    memo TEXT NOT NULL DEFAULT '{}',
     FOREIGN KEY(manga_id) REFERENCES mangas (_id)
     ON DELETE CASCADE
 );
@@ -45,8 +46,8 @@ getByUrlAndMangaId:
 SELECT * FROM chapters WHERE url = :url AND manga_id = :mangaId LIMIT 1;
 
 insert:
-INSERT INTO chapters(manga_id, url, name, scanlator, read, bookmark, last_page_read, chapter_number, source_order, date_fetch, date_upload, last_modified_at)
-VALUES (:mangaId, :url, :name, :scanlator, :read, :bookmark, :lastPageRead, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :lastModifiedAt);
+INSERT INTO chapters(manga_id, url, name, scanlator, read, bookmark, last_page_read, chapter_number, source_order, date_fetch, date_upload, last_modified_at, memo)
+VALUES (:mangaId, :url, :name, :scanlator, :read, :bookmark, :lastPageRead, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :lastModifiedAt, :memo);
 
 updateFromSource:
 UPDATE chapters SET
@@ -54,7 +55,8 @@ UPDATE chapters SET
     scanlator = :scanlator,
     chapter_number = :chapterNumber,
     source_order = :sourceOrder,
-    date_upload = :dateUpload
+    date_upload = :dateUpload,
+    memo = :memo
 WHERE _id = :id;
 
 setRead:
@@ -86,8 +88,8 @@ UPDATE chapters SET read = :read, bookmark = :bookmark, last_page_read = :lastPa
 WHERE _id = :id;
 
 insertSynced:
-INSERT INTO chapters(manga_id, url, name, scanlator, read, bookmark, last_page_read, chapter_number, source_order, date_fetch, date_upload, last_modified_at, version)
-VALUES (:mangaId, :url, :name, :scanlator, :read, :bookmark, :lastPageRead, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :lastModifiedAt, :version);
+INSERT INTO chapters(manga_id, url, name, scanlator, read, bookmark, last_page_read, chapter_number, source_order, date_fetch, date_upload, last_modified_at, version, memo)
+VALUES (:mangaId, :url, :name, :scanlator, :read, :bookmark, :lastPageRead, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :lastModifiedAt, :version, :memo);
 
 resetIsSyncing:
 UPDATE chapters SET is_syncing = 0 WHERE is_syncing = 1;

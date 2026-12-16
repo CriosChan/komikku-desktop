@@ -7,6 +7,7 @@ import komikku.desktop.data.Category
 import komikku.desktop.data.Chapters
 import komikku.desktop.data.Database
 import komikku.desktop.data.Mangas
+import komikku.desktop.data.Memo
 import komikku.desktop.data.SourceRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,7 +96,8 @@ class BackupManager(
 
     private fun BackupManga.applyExtras(): BackupManga {
         val e = extras[key] ?: return this
-        memo = e.memo
+        // Memos are in the database now; the extras only fill entries saved before that.
+        if (memo.contentEquals(JsonObjectEmptyBytes)) memo = e.memo
         mergedMangaReferences = e.mergedMangaReferences
         flatMetadata = e.flatMetadata
         customStatus = e.customStatus
@@ -107,7 +109,9 @@ class BackupManager(
         customGenre = e.customGenre
         excludedScanlators = e.excludedScanlators
         val memos = e.chapters.associate { it.url to it.memo }
-        if (memos.isNotEmpty()) chapters.forEach { c -> memos[c.url]?.let { c.memo = it } }
+        if (memos.isNotEmpty()) {
+            chapters.forEach { c -> if (c.memo.contentEquals(JsonObjectEmptyBytes)) memos[c.url]?.let { c.memo = it } }
+        }
         return this
     }
 
@@ -205,6 +209,7 @@ class BackupManager(
             version = m.version,
             notes = m.notes,
             initialized = m.initialized,
+            memo = m.memo.encodeToByteArray(),
         )
     }
 
@@ -222,6 +227,7 @@ class BackupManager(
             sourceOrder = source_order,
             lastModifiedAt = last_modified_at,
             version = version,
+            memo = memo.encodeToByteArray(),
         )
 
     suspend fun create(target: File): File =
@@ -374,6 +380,7 @@ class BackupManager(
             dateAdded = bm.dateAdded,
             updateStrategy = bm.updateStrategy.ordinal.toLong(),
             notes = bm.notes,
+            memo = Memo.encode(Memo.decode(bm.memo.decodeToString())),
         )
         val id = mq.lastInsertRowId().executeAsOne()
         mq.setFavoriteModifiedAt(bm.favoriteModifiedAt ?: if (bm.favorite) System.currentTimeMillis() / 1000 else null, id)
@@ -438,6 +445,7 @@ class BackupManager(
         dateUpload = bc.dateUpload,
         lastModifiedAt = bc.lastModifiedAt,
         version = bc.version,
+        memo = Memo.encode(Memo.decode(bc.memo.decodeToString())),
     )
 
     /** Applies one entry of merged sync data (port of Komikku's MangaRestorer in sync mode). */

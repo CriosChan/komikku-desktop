@@ -55,6 +55,7 @@ class MangaRepository(
                             status = existing.status,
                             thumbnailUrl = sManga.thumbnail_url ?: existing.thumbnail_url,
                             updateStrategy = existing.update_strategy,
+                            memo = existing.memo,
                             id = existing._id,
                         )
                     }
@@ -79,6 +80,7 @@ class MangaRepository(
                         dateAdded = 0,
                         updateStrategy = sManga.update_strategy.ordinal.toLong(),
                         notes = "",
+                        memo = Memo.encode(sManga.memo),
                     )
                     val id = q.lastInsertRowId().executeAsOne()
                     q.getById(id).executeAsOne().toDomain()
@@ -100,6 +102,8 @@ class MangaRepository(
             status = remote.status.toLong(),
             thumbnailUrl = remote.thumbnail_url ?: manga.thumbnailUrl,
             updateStrategy = remote.update_strategy.ordinal.toLong(),
+            // Extensions return their data with the details; an empty memo doesn't erase the known one.
+            memo = Memo.encode(remote.memo.ifEmpty { manga.memo }),
             id = manga.id,
         )
         if (thumbnailChanged) q.setCoverLastModified(System.currentTimeMillis(), manga.id)
@@ -240,6 +244,7 @@ class ChapterRepository(
                             dateFetch = now + reversedIndex,
                             dateUpload = date,
                             lastModifiedAt = now,
+                            memo = Memo.encode(sChapter.memo),
                         )
                         inserted += db.mangasQueries.lastInsertRowId().executeAsOne()
                     } else if (
@@ -247,7 +252,8 @@ class ChapterRepository(
                         existing.scanlator != sChapter.scanlator?.ifBlank { null } ||
                         existing.chapter_number != number ||
                         existing.source_order != order ||
-                        (sChapter.date_upload > 0 && existing.date_upload != sChapter.date_upload)
+                        (sChapter.date_upload > 0 && existing.date_upload != sChapter.date_upload) ||
+                        Memo.decode(existing.memo) != sChapter.memo
                     ) {
                         q.updateFromSource(
                             name = sChapter.name,
@@ -255,6 +261,7 @@ class ChapterRepository(
                             chapterNumber = number,
                             sourceOrder = order,
                             dateUpload = if (sChapter.date_upload > 0) sChapter.date_upload else existing.date_upload,
+                            memo = Memo.encode(sChapter.memo),
                             id = existing._id,
                         )
                     }

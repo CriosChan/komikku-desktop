@@ -22,7 +22,8 @@ CREATE TABLE mangas(
     notes TEXT NOT NULL DEFAULT '',
     favorite_modified_at INTEGER,
     version INTEGER NOT NULL DEFAULT 0,
-    is_syncing INTEGER NOT NULL DEFAULT 0
+    is_syncing INTEGER NOT NULL DEFAULT 0,
+    memo TEXT NOT NULL DEFAULT '{}'
 );
 
 -- Same triggers as Mihon/Komikku: needed by the sync (SyncYomi) merge.
@@ -88,8 +89,8 @@ LEFT JOIN mangas_categories AS MC ON MC.manga_id = M._id
 WHERE M.favorite = 1;
 
 insert:
-INSERT INTO mangas(source, url, artist, author, description, genre, title, status, thumbnail_url, favorite, last_update, initialized, viewer, chapter_flags, cover_last_modified, date_added, update_strategy, notes)
-VALUES (:source, :url, :artist, :author, :description, :genre, :title, :status, :thumbnailUrl, :favorite, :lastUpdate, :initialized, :viewer, :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :notes);
+INSERT INTO mangas(source, url, artist, author, description, genre, title, status, thumbnail_url, favorite, last_update, initialized, viewer, chapter_flags, cover_last_modified, date_added, update_strategy, notes, memo)
+VALUES (:source, :url, :artist, :author, :description, :genre, :title, :status, :thumbnailUrl, :favorite, :lastUpdate, :initialized, :viewer, :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :notes, :memo);
 
 updateDetails:
 UPDATE mangas SET
@@ -101,6 +102,7 @@ UPDATE mangas SET
     status = :status,
     thumbnail_url = :thumbnailUrl,
     update_strategy = :updateStrategy,
+    memo = :memo,
     initialized = 1
 WHERE _id = :id;
 

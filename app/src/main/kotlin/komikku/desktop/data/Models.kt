@@ -3,6 +3,19 @@ package komikku.desktop.data
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+
+/** Extension data of an entry (SManga.memo / SChapter.memo), stored as JSON text. */
+object Memo {
+    val EMPTY = JsonObject(emptyMap())
+
+    fun decode(text: String?): JsonObject =
+        if (text.isNullOrBlank() || text == "{}") EMPTY else runCatching { Json.parseToJsonElement(text).jsonObject }.getOrDefault(EMPTY)
+
+    fun encode(memo: JsonObject): String = memo.toString()
+}
 
 data class Manga(
     val id: Long,
@@ -24,6 +37,7 @@ data class Manga(
     val dateAdded: Long,
     val updateStrategy: UpdateStrategy,
     val notes: String,
+    val memo: JsonObject = Memo.EMPTY,
 ) {
     fun toSManga(): SManga =
         SManga.create().also {
@@ -37,6 +51,7 @@ data class Manga(
             it.thumbnail_url = thumbnailUrl
             it.update_strategy = updateStrategy
             it.initialized = initialized
+            it.memo = memo
         }
 
     // Chapter display flags (same bits as Mihon)
@@ -97,6 +112,7 @@ data class Chapter(
     val sourceOrder: Long,
     val dateFetch: Long,
     val dateUpload: Long,
+    val memo: JsonObject = Memo.EMPTY,
 ) {
     val isRecognizedNumber get() = chapterNumber >= 0.0
 
@@ -107,6 +123,7 @@ data class Chapter(
             it.scanlator = scanlator
             it.chapter_number = chapterNumber.toFloat()
             it.date_upload = dateUpload
+            it.memo = memo
         }
 }
 
@@ -159,6 +176,7 @@ fun Mangas.toDomain() =
         dateAdded = date_added,
         updateStrategy = UpdateStrategy.entries.getOrElse(update_strategy.toInt()) { UpdateStrategy.ALWAYS_UPDATE },
         notes = notes,
+        memo = Memo.decode(memo),
     )
 
 fun Library.toDomain() =
@@ -184,6 +202,7 @@ fun Library.toDomain() =
                 dateAdded = date_added,
                 updateStrategy = UpdateStrategy.entries.getOrElse(update_strategy.toInt()) { UpdateStrategy.ALWAYS_UPDATE },
                 notes = notes,
+                memo = Memo.decode(memo),
             ),
         category = category,
         totalChapters = totalCount,
@@ -208,6 +227,7 @@ fun Chapters.toDomain() =
         sourceOrder = source_order,
         dateFetch = date_fetch,
         dateUpload = date_upload,
+        memo = Memo.decode(memo),
     )
 
 fun Categories.toDomain() = Category(_id, name, sort, flags, hidden)
