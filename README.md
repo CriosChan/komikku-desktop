@@ -19,7 +19,9 @@ main), l'APK est converti en JAR avec dex2jar.
 
 ## Prérequis
 
-- Un JDK 21 ou plus récent pour lancer Gradle. Le toolchain JDK 21 est téléchargé automatiquement si besoin.
+- Un JDK 21 ou plus récent pour lancer Gradle. Les toolchains sont téléchargés automatiquement si besoin : JDK 21
+  pour compiler, Temurin 25 pour empaqueter (runtime embarqué et lanceur natif ; celui du JDK 21.0.7 plante sur
+  les glibc récentes).
 - Linux x86_64 ou aarch64. Windows et macOS devraient fonctionner, mais n'ont pas été testés.
 
 ## Suivi et synchronisation
@@ -105,6 +107,12 @@ Pour forcer ce mode ailleurs : `--fullscreen` ou `KOMIKKU_FULLSCREEN=1`. Pour le
 
 Pour tester sur un PC : `gamescope -W 1920 -H 1080 -- flatpak run app.komikku.KomikkuDesktop`.
 
+Manette : laisser le modèle Steam Input « Manette » (par défaut pour un jeu non-Steam). L'application lit alors la
+manette elle-même (voir [Raccourcis](#raccourcis)). Avec un modèle qui envoie des touches clavier, couper
+Paramètres → Apparence → Manette native, sinon chaque appui compte double. Correspondances conseillées dans ce
+cas : croix → flèches, A → Entrée, B → Échap, X → Maj+Entrée, LB/RB → Page préc./suiv., LT/RT → `[`/`]`.
+Sous Steam, A sur un champ texte ouvre le clavier virtuel de Steam.
+
 ### arm64
 
 Compose Desktop (Skiko) publie des binaires `linux-arm64`. Le paquet est construit pour l'architecture de la
@@ -147,9 +155,15 @@ des pages et une image.
 
 - Général : `Alt+←` ou bouton « précédent » de la souris pour revenir en arrière. `F11` pour le plein écran.
   `Ctrl+F` pour rechercher dans la bibliothèque. `Ctrl+A` pour tout sélectionner.
+- Navigation au clavier : les flèches déplacent le focus (encadré en couleur), `Entrée` ou `Espace` valide,
+  `Échap` revient en arrière, `Maj+Entrée` ou la touche Menu fait l'action secondaire (menu d'un chapitre,
+  sélection d'un manga). Dans un champ texte, `↑`/`↓` en sortent.
+- Manette (SDL3, toute manette reconnue par SDL) : croix ou stick gauche pour naviguer, A valide, B revient en
+  arrière, X fait l'action secondaire, stick droit fait défiler. Dans le lecteur : LB/RB page précédente/suivante,
+  LT/RT chapitre précédent/suivant, Y marque-page, Start menu. Désactivable dans Paramètres → Apparence.
 - Lecteur :
   - `←`/`→` ou molette : changer de page.
-  - `N`/`P` : chapitre suivant/précédent.
+  - `N`/`P` ou `]`/`[` : chapitre suivant/précédent. `Page préc.`/`Page suiv.` : page.
   - `M` : menu. `B` : marque-page. `F` : plein écran.
   - `Ctrl+G` : aller à une page. `Échap` : quitter.
 
