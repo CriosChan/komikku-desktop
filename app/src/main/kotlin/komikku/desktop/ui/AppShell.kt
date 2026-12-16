@@ -72,6 +72,14 @@ import komikku.desktop.ui.screens.reader.ReaderScreen
 import komikku.desktop.ui.screens.settings.SettingsScreen
 import komikku.desktop.ui.screens.updates.UpdatesScreen
 import komikku.desktop.ui.theme.KomikkuTheme
+import komikku.desktop.ui.components.focusRing
+import komikku.desktop.ui.components.KeyNav
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalFocusManager
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -80,10 +88,29 @@ fun AppShell(windowActions: WindowActions) {
     val navigator = remember { Navigator() }
 
     KomikkuTheme(AppContainer.prefs) {
-        CompositionLocalProvider(LocalNavigator provides navigator, LocalWindowActions provides windowActions) {
+        val focusManager = LocalFocusManager.current
+        val rootFocus = remember { FocusRequester() }
+        DisposableEffect(navigator, focusManager) {
+            KeyNav.unhandled = { e ->
+                when {
+                    KeyNav.moveFocus(e, focusManager, KeyNav.mainHasFocus, rootFocus) -> true
+                    e.type == KeyEventType.KeyDown && e.key == Key.Escape && navigator.canPop -> navigator.pop()
+                    else -> false
+                }
+            }
+            onDispose { KeyNav.unhandled = null }
+        }
+        CompositionLocalProvider(
+            LocalNavigator provides navigator,
+            LocalWindowActions provides windowActions,
+        ) {
             Surface(
                 Modifier
                     .fillMaxSize()
+                    .onFocusChanged { KeyNav.mainHasFocus = it.hasFocus }
+                    .focusRequester(rootFocus)
+                    .focusRing()
+                    .onPointerEvent(PointerEventType.Press, PointerEventPass.Initial) { KeyNav.onPointerPress() }
                     .onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.isAltPressed && e.key == Key.DirectionLeft) navigator.pop() else false
                     }.onPointerEvent(PointerEventType.Press) { event ->

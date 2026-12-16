@@ -1,5 +1,7 @@
 package komikku.desktop.ui.screens.browse
 
+import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.onSecondaryKey
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -250,7 +252,7 @@ fun BrowseSourceScreen(route: Route.BrowseSource) {
                                 }
                             },
                             modifier =
-                                Modifier.fillMaxWidth().onKeyEvent {
+                                Modifier.fillMaxWidth().leaveWithUpDown().onKeyEvent {
                                     if (it.key == Key.Enter) {
                                         model.search(searchText.trim())
                                         true
@@ -341,6 +343,7 @@ fun BrowseSourceScreen(route: Route.BrowseSource) {
                                 val inLibrary = "${source.id}/${m.url}" in favorites
                                 val mod =
                                     Modifier
+                                        .onSecondaryKey { model.toggleLibrary(m) }
                                         .onPointerEvent(PointerEventType.Press) { if (it.buttons.isSecondaryPressed) model.toggleLibrary(m) }
                                         .combinedClickable(
                                             onClick = { model.open(m) { id -> navigator.push(Route.MangaDetails(id)) } },

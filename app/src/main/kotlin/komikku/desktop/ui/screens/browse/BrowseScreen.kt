@@ -1,5 +1,6 @@
 package komikku.desktop.ui.screens.browse
 
+import komikku.desktop.ui.components.leaveWithUpDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.AlertDialog
+import komikku.desktop.ui.components.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -171,7 +172,7 @@ private fun SourcesTab(onGoToExtensions: () -> Unit) {
             leadingIcon = { Icon(Icons.Default.Search, null) },
             singleLine = true,
             modifier =
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).onKeyEvent {
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).leaveWithUpDown().onKeyEvent {
                     if (it.key == Key.Enter && query.isNotBlank()) {
                         navigator.push(Route.GlobalSearch(query.trim()))
                         true

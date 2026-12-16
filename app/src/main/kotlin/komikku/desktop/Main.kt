@@ -19,6 +19,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import komikku.desktop.ui.AppShell
 import komikku.desktop.ui.components.FilePicker
+import komikku.desktop.ui.components.KeyNav
 import komikku.desktop.ui.components.WindowActions
 import java.awt.Desktop
 import java.awt.FileDialog
@@ -73,6 +74,7 @@ fun main(args: Array<String>) {
             undecorated = kiosk,
             resizable = !kiosk,
             onPreviewKeyEvent = { event ->
+                KeyNav.onAnyKey()
                 if (!kiosk && event.type == KeyEventType.KeyDown && event.key == Key.F11) {
                     if (fullscreen) {
                         windowState.placement = previousPlacement
@@ -85,6 +87,9 @@ fun main(args: Array<String>) {
                     false
                 }
             },
+            // Arrows / Escape nothing consumed: focus moves and "back".
+            // Arrows / Escape nothing consumed: focus moves and "back".
+            onKeyEvent = { event -> KeyNav.dispatchUnhandled(event) },
         ) {
             val actions =
                 remember(window) {

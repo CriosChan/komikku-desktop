@@ -1,5 +1,6 @@
 package komikku.desktop.ui.screens.manga
 
+import komikku.desktop.ui.components.onSecondaryKey
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +50,7 @@ import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.outlined.DownloadForOffline
-import androidx.compose.material3.AlertDialog
+import komikku.desktop.ui.components.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -450,10 +451,16 @@ private fun ChapterRow(
             Modifier
                 .fillMaxWidth()
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                .onSecondaryKey { menu = true }
                 .onPointerEvent(PointerEventType.Press) { ev ->
                     if (ev.buttons.isSecondaryPressed) menu = true
                     shift = ev.keyboardModifiers.isShiftPressed
                     ctrl = ev.keyboardModifiers.isCtrlPressed
+                }.onPreviewKeyEvent {
+                    // A key press activates the row: forget the modifiers of the last mouse press.
+                    shift = false
+                    ctrl = false
+                    false
                 }.clickable {
                     when {
                         shift -> model.selectRange(ch.id)

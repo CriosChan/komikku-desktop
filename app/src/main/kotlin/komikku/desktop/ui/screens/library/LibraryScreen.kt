@@ -1,5 +1,9 @@
 package komikku.desktop.ui.screens.library
 
+import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.arrowKeyNavigation
+import komikku.desktop.ui.components.InitialDialogFocus
+import komikku.desktop.ui.components.onSecondaryKey
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +163,7 @@ fun LibraryScreen() {
                                     onValueChange = model::setQuery,
                                     placeholder = { Text("Rechercher dans la bibliothèque…") },
                                     singleLine = true,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).leaveWithUpDown(),
                                     trailingIcon = {
                                         TooltipIconButton(Icons.Default.Close, "Fermer") {
                                             model.setQuery("")
@@ -240,6 +244,7 @@ fun LibraryScreen() {
                         }
                         val itemModifier: @Composable (LibraryManga) -> Modifier = { item ->
                             Modifier
+                                .onSecondaryKey { model.toggleSelection(item.manga.id) }
                                 .onPointerEvent(PointerEventType.Press) { ev ->
                                     when {
                                         ev.buttons.isSecondaryPressed -> model.toggleSelection(item.manga.id)
@@ -350,8 +355,9 @@ private fun LibrarySettingsDialog(
     var tab by remember { mutableStateOf(0) }
     // Drawn inside the main window, not as a separate OS window (those misbehave without a window manager: gamescope).
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        InitialDialogFocus()
         androidx.compose.material3.Surface(
-            Modifier.size(460.dp, 620.dp),
+            Modifier.size(460.dp, 620.dp).arrowKeyNavigation(),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
