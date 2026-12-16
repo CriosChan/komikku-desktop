@@ -14,9 +14,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import komikku.desktop.ui.AppShell
+import komikku.desktop.ui.components.FilePicker
 import komikku.desktop.ui.components.WindowActions
 import java.awt.Desktop
 import java.awt.FileDialog
@@ -26,27 +28,39 @@ import java.net.URI
 import javax.swing.JFileChooser
 import kotlin.system.exitProcess
 
-fun main() {
+fun main(args: Array<String>) {
     // Smoother scaling of manga pages and hardware rendering where available
     System.setProperty("skiko.renderApi", System.getProperty("skiko.renderApi") ?: "OPENGL")
     System.setProperty("sun.java2d.uiScale.enabled", "true")
+    LaunchOptions.parse(args)
+    LaunchOptions.setWmClass()
 
     AppContainer.init()
     val prefs = AppContainer.prefs
+    // Without a window manager (gamescope) nothing places nor resizes the window: it has to cover the screen
+    // by itself, borderless at (0,0). The saved size is ignored and not overwritten.
+    val kiosk = LaunchOptions.fullscreen
+    val screen = LaunchOptions.screenBounds()
 
     application {
         val windowState =
             rememberWindowState(
-                size = DpSize(prefs.windowWidth.get().dp, prefs.windowHeight.get().dp),
-                placement = if (prefs.windowMaximized.get()) WindowPlacement.Maximized else WindowPlacement.Floating,
+                size =
+                    if (kiosk) {
+                        DpSize(screen.width.dp, screen.height.dp)
+                    } else {
+                        DpSize(prefs.windowWidth.get().dp, prefs.windowHeight.get().dp)
+                    },
+                position = if (kiosk) WindowPosition(screen.x.dp, screen.y.dp) else WindowPosition.PlatformDefault,
+                placement = if (!kiosk && prefs.windowMaximized.get()) WindowPlacement.Maximized else WindowPlacement.Floating,
             )
         var previousPlacement by remember { mutableStateOf(windowState.placement) }
         val fullscreen = windowState.placement == WindowPlacement.Fullscreen
 
         Window(
             onCloseRequest = {
-                prefs.windowMaximized.set(windowState.placement == WindowPlacement.Maximized)
-                if (windowState.placement == WindowPlacement.Floating) {
+                if (!kiosk) prefs.windowMaximized.set(windowState.placement == WindowPlacement.Maximized)
+                if (!kiosk && windowState.placement == WindowPlacement.Floating) {
                     prefs.windowWidth.set(windowState.size.width.value.toInt())
                     prefs.windowHeight.set(windowState.size.height.value.toInt())
                 }
@@ -56,8 +70,10 @@ fun main() {
             state = windowState,
             title = "Komikku",
             icon = painterResource("icon.png"),
+            undecorated = kiosk,
+            resizable = !kiosk,
             onPreviewKeyEvent = { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.F11) {
+                if (!kiosk && event.type == KeyEventType.KeyDown && event.key == Key.F11) {
                     if (fullscreen) {
                         windowState.placement = previousPlacement
                     } else {
@@ -73,9 +89,10 @@ fun main() {
             val actions =
                 remember(window) {
                     object : WindowActions {
-                        override val isFullscreen: Boolean get() = windowState.placement == WindowPlacement.Fullscreen
+                        override val isFullscreen: Boolean get() = kiosk || windowState.placement == WindowPlacement.Fullscreen
 
                         override fun toggleFullscreen() {
+                            if (kiosk) return
                             if (isFullscreen) {
                                 windowState.placement = previousPlacement
                             } else {
@@ -87,32 +104,28 @@ fun main() {
                         override fun pickFile(
                             title: String,
                             extensions: List<String>,
-                        ): File? {
+                            onPicked: (File) -> Unit,
+                        ) {
+                            if (LaunchOptions.inWindowDialogs) return FilePicker.pickFile(title, extensions, onPicked)
                             val dialog = FileDialog(window as Frame, title, FileDialog.LOAD)
                             if (extensions.isNotEmpty()) {
                                 dialog.setFilenameFilter { _, name -> extensions.any { name.endsWith(".$it", ignoreCase = true) } }
                             }
                             dialog.isVisible = true
-                            return dialog.file?.let { File(dialog.directory, it) }
+                            dialog.file?.let { onPicked(File(dialog.directory, it)) }
                         }
 
-                        override fun pickDirectory(title: String): File? {
+                        override fun pickDirectory(
+                            title: String,
+                            onPicked: (File) -> Unit,
+                        ) {
+                            if (LaunchOptions.inWindowDialogs) return FilePicker.pickDirectory(title, onPicked)
                             val chooser =
                                 JFileChooser().apply {
                                     dialogTitle = title
                                     fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
                                 }
-                            return if (chooser.showOpenDialog(window) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
-                        }
-
-                        override fun saveFile(
-                            title: String,
-                            defaultName: String,
-                        ): File? {
-                            val dialog = FileDialog(window as Frame, title, FileDialog.SAVE)
-                            dialog.file = defaultName
-                            dialog.isVisible = true
-                            return dialog.file?.let { File(dialog.directory, it) }
+                            if (chooser.showOpenDialog(window) == JFileChooser.APPROVE_OPTION) onPicked(chooser.selectedFile)
                         }
 
                         override fun openInBrowser(url: String) {

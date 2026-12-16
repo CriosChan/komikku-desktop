@@ -102,6 +102,7 @@ fun AppShell(windowActions: WindowActions) {
                         SnackbarHost(AppMessages.host, Modifier.align(Alignment.BottomCenter).padding(16.dp))
                     }
                 }
+                komikku.desktop.ui.components.FilePickerHost()
             }
         }
     }

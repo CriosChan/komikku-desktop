@@ -316,7 +316,7 @@ private fun ColumnScope.DownloadSettings() {
     val dir by prefs.downloadsDirectory.flow.collectAsState()
     SectionHeader("Emplacement")
     ActionRow("Dossier des téléchargements", dir.ifBlank { AppContainer.defaultDownloadsDir.absolutePath }) {
-        window.pickDirectory("Dossier des téléchargements")?.let { prefs.downloadsDirectory.set(it.absolutePath) }
+        window.pickDirectory("Dossier des téléchargements") { prefs.downloadsDirectory.set(it.absolutePath) }
     }
     if (dir.isNotBlank()) TextButton(onClick = { prefs.downloadsDirectory.set("") }) { Text("Revenir au dossier par défaut") }
     Text(
@@ -414,15 +414,16 @@ private fun ColumnScope.BackupSettings() {
     SectionHeader("Sauvegarde manuelle")
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(enabled = !progress.running, onClick = {
-            val target = window.pickDirectory("Dossier de la sauvegarde") ?: return@Button
-            scope.launch {
-                runCatching { AppContainer.backupManager.create(target) }
-                    .onSuccess { AppMessages.show("Sauvegarde créée : ${it.name}") }
-                    .onFailure { AppMessages.show("Échec de la sauvegarde : ${it.message}") }
+            window.pickDirectory("Dossier de la sauvegarde") { target ->
+                scope.launch {
+                    runCatching { AppContainer.backupManager.create(target) }
+                        .onSuccess { AppMessages.show("Sauvegarde créée : ${it.name}") }
+                        .onFailure { AppMessages.show("Échec de la sauvegarde : ${it.message}") }
+                }
             }
         }) { Text("Créer une sauvegarde") }
         OutlinedButton(enabled = !progress.running, onClick = {
-            window.pickFile("Restaurer une sauvegarde", listOf("tachibk", "proto.gz"))?.let { confirmRestore = it }
+            window.pickFile("Restaurer une sauvegarde", listOf("tachibk", "proto.gz")) { confirmRestore = it }
         }) { Text("Restaurer une sauvegarde") }
     }
     Text(

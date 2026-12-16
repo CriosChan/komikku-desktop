@@ -72,8 +72,8 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogWindow
-import androidx.compose.ui.window.rememberDialogState
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import komikku.desktop.AppContainer
 import komikku.desktop.data.Category
 import komikku.desktop.data.LibraryManga
@@ -348,8 +348,14 @@ private fun LibrarySettingsDialog(
 ) {
     val prefs = AppContainer.prefs
     var tab by remember { mutableStateOf(0) }
-    DialogWindow(onCloseRequest = onDismiss, title = "Bibliothèque", state = rememberDialogState(width = 460.dp, height = 620.dp)) {
-        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    // Drawn inside the main window, not as a separate OS window (those misbehave without a window manager: gamescope).
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        androidx.compose.material3.Surface(
+            Modifier.size(460.dp, 620.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+        ) {
             Column {
                 androidx.compose.material3.PrimaryTabRow(selectedTabIndex = tab) {
                     listOf("Filtres", "Tri", "Affichage").forEachIndexed { i, t ->

@@ -84,6 +84,27 @@ Le bundle reprend la distribution Compose (application et Java réduit) avec le 
 - Pour Flathub, il faudrait un manifeste qui compile depuis les sources, avec les dépendances Gradle déclarées hors
   ligne. Ce n'est pas encore fait.
 
+### Steam Deck / Steam Frame (gamescope)
+
+1. Installer le bundle Flatpak (`flatpak/build.sh` sur une machine de la même architecture : aarch64 pour le
+   Frame, x86_64 pour le Deck) : `flatpak install --user komikku-desktop-<arch>.flatpak`.
+2. En mode Bureau, dans Steam : *Ajouter un jeu non-Steam*, choisir Komikku (ou cible `/usr/bin/flatpak`,
+   options de lancement `run app.komikku.KomikkuDesktop`).
+
+Sous gamescope (variables `GAMESCOPE_WAYLAND_DISPLAY`, `SteamDeck=1` ou `SteamGamepadUI=1`), l'application :
+
+- ouvre une fenêtre sans bordure qui couvre tout l'écran, sans tenir compte de la taille enregistrée ;
+- dessine les dialogues et le sélecteur de fichiers dans la fenêtre principale (pas de fenêtres séparées) ;
+- démarre avec une échelle d'interface de 1,25 (1,5 si l'écran fait au moins 1200 px de haut), modifiable dans
+  Paramètres → Apparence ;
+- active `_JAVA_AWT_WM_NONREPARENTING=1` (lanceur du Flatpak), sans quoi Java place mal la fenêtre.
+
+Pour forcer ce mode ailleurs : `--fullscreen` ou `KOMIKKU_FULLSCREEN=1`. Pour le désactiver : `--windowed` ou
+`KOMIKKU_FULLSCREEN=0`, par exemple dans les options de lancement Steam :
+`run app.komikku.KomikkuDesktop --windowed`. La fenêtre a le WM_CLASS `komikku-desktop`.
+
+Pour tester sur un PC : `gamescope -W 1920 -H 1080 -- flatpak run app.komikku.KomikkuDesktop`.
+
 ### arm64
 
 Compose Desktop (Skiko) publie des binaires `linux-arm64`. Le paquet est construit pour l'architecture de la

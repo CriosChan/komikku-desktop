@@ -75,17 +75,18 @@ interface WindowActions {
 
     val isFullscreen: Boolean
 
+    /** Asks for a file; [onPicked] is not called if the user cancels. */
     fun pickFile(
         title: String,
         extensions: List<String>,
-    ): java.io.File?
+        onPicked: (java.io.File) -> Unit,
+    )
 
-    fun pickDirectory(title: String): java.io.File?
-
-    fun saveFile(
+    /** Asks for a folder; [onPicked] is not called if the user cancels. */
+    fun pickDirectory(
         title: String,
-        defaultName: String,
-    ): java.io.File?
+        onPicked: (java.io.File) -> Unit,
+    )
 
     fun openInBrowser(url: String)
 }

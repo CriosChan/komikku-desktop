@@ -79,7 +79,7 @@ class AppPreferences(
     val themeMode = store.enum("theme_mode", ThemeMode.System)
     val appTheme = store.enum("app_theme", AppTheme.Default)
     val amoled = store.boolean("theme_amoled", false)
-    val uiScale = store.float("ui_scale", 1f)
+    val uiScale = store.float("ui_scale", komikku.desktop.LaunchOptions.defaultUiScale())
 
     // Library
     val libraryDisplayMode = store.enum("library_display_mode", LibraryDisplayMode.ComfortableGrid)

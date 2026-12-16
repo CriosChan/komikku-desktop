@@ -45,7 +45,7 @@ flatpak build-init "$OUT/app-dir" "$APP_ID" "$RUNTIME" "$RUNTIME" "$RUNTIME_VERS
 files=$OUT/app-dir/files
 mkdir -p "$files/lib" "$files/bin"
 cp -a "$DIST" "$files/lib/komikku-desktop"
-ln -s ../lib/komikku-desktop/bin/komikku-desktop "$files/bin/komikku-desktop"
+install -Dm755 "$ROOT/flatpak/komikku-desktop.sh" "$files/bin/komikku-desktop"
 install -Dm644 "$ROOT/flatpak/$APP_ID.desktop" "$files/share/applications/$APP_ID.desktop"
 install -Dm644 "$ROOT/flatpak/$APP_ID.metainfo.xml" "$files/share/metainfo/$APP_ID.metainfo.xml"
 install -Dm644 "$ROOT/app/src/main/resources/icon.png" "$files/share/icons/hicolor/128x128/apps/$APP_ID.png"

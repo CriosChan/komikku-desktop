@@ -124,7 +124,7 @@ fun BrowseScreen() {
                         TooltipIconButton(Icons.Default.Translate, "Langues") { showLanguages = true }
                         if (tab == 1) {
                             TooltipIconButton(Icons.Default.FileOpen, "Installer depuis un fichier (.apk/.jar)") {
-                                window.pickFile("Choisir une extension", listOf("apk", "jar"))?.let {
+                                window.pickFile("Choisir une extension", listOf("apk", "jar")) {
                                     AppContainer.extensionManager.installFromFile(it)
                                     AppMessages.show("Installation de ${it.name}…")
                                 }

@@ -10,4 +10,4 @@ Icon=app.komikku.KomikkuDesktop
 Terminal=false
 Categories=Graphics;Viewer;
 Keywords=manga;comic;reader;tachiyomi;mihon;
-StartupWMClass=komikku-desktop-MainKt
+StartupWMClass=komikku-desktop
