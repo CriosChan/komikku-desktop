@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -21,6 +22,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -39,6 +41,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import komikku.desktop.LaunchOptions
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
 
@@ -121,16 +124,27 @@ fun Modifier.onSecondaryKey(action: () -> Unit): Modifier =
     }
 
 /**
- * For single-line text fields, which keep Up/Down for themselves: Up/Down leave the field (to the results, the
- * toolbar…), so that it isn't a dead end with a gamepad.
+ * Text fields: Up / Down leave the field (Left / Right keep moving the cursor), and under Steam the first Enter
+ * (A on a gamepad) opens Steam's on-screen keyboard; the next ones (typed with it) reach the field as usual.
  */
 @Composable
-fun Modifier.leaveWithUpDown(): Modifier {
+fun Modifier.textFieldNavigation(): Modifier {
     val focusManager = LocalFocusManager.current
-    return onPreviewKeyEvent { e ->
-        val direction = KeyNav.direction(e)
-        (direction == FocusDirection.Up || direction == FocusDirection.Down) && focusManager.moveFocus(direction!!)
-    }
+    var keyboardShown by remember { mutableStateOf(false) }
+    return onFocusChanged { if (!it.isFocused) keyboardShown = false }
+        .onPreviewKeyEvent { e ->
+            val direction = KeyNav.direction(e)
+            when {
+                direction == FocusDirection.Up || direction == FocusDirection.Down -> focusManager.moveFocus(direction)
+                LaunchOptions.steam && !keyboardShown && e.type == KeyEventType.KeyDown &&
+                    (e.key == Key.Enter || e.key == Key.NumPadEnter) && !e.isShiftPressed -> {
+                    keyboardShown = true
+                    LaunchOptions.openSteamKeyboard()
+                    true
+                }
+                else -> false
+            }
+        }
 }
 
 /** Arrow-key focus moves (and the focus ring) inside a separate focus tree (dialogs). */

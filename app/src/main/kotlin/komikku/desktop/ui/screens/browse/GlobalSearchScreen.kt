@@ -1,6 +1,6 @@
 package komikku.desktop.ui.screens.browse
 
-import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.textFieldNavigation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -210,7 +210,7 @@ fun GlobalSearchScreen(route: Route.GlobalSearch) {
                             leadingIcon = { Icon(Icons.Default.Search, null) },
                             placeholder = { Text(if (model.migrateFrom != null) "Migrer « ${model.migrateFrom.title} »" else "Recherche globale") },
                             modifier =
-                                Modifier.fillMaxWidth().leaveWithUpDown().onKeyEvent {
+                                Modifier.fillMaxWidth().textFieldNavigation().onKeyEvent {
                                     if (it.key == Key.Enter) {
                                         model.search(text.trim())
                                         true

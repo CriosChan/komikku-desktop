@@ -15,6 +15,15 @@ object LaunchOptions {
             System.getenv("SteamDeck") == "1" ||
             System.getenv("SteamGamepadUI") == "1"
 
+    /** Started by Steam (gamescope, or a non-Steam game shortcut): its on-screen keyboard is available. */
+    val steam: Boolean = gamescope || System.getenv("SteamGameId") != null || System.getenv("SteamAppId") != null
+
+    /** Shows Steam's on-screen keyboard (gamepad text input), when running under Steam. */
+    fun openSteamKeyboard() {
+        if (!steam) return
+        runCatching { ProcessBuilder("xdg-open", "steam://open/keyboard").redirectErrorStream(true).start() }
+    }
+
     /** Borderless window covering the whole screen, ignoring the saved size. */
     var fullscreen: Boolean = false
         private set

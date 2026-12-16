@@ -1,6 +1,6 @@
 package komikku.desktop.ui.screens.browse
 
-import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.textFieldNavigation
 import komikku.desktop.ui.components.onSecondaryKey
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -252,7 +252,7 @@ fun BrowseSourceScreen(route: Route.BrowseSource) {
                                 }
                             },
                             modifier =
-                                Modifier.fillMaxWidth().leaveWithUpDown().onKeyEvent {
+                                Modifier.fillMaxWidth().textFieldNavigation().onKeyEvent {
                                     if (it.key == Key.Enter) {
                                         model.search(searchText.trim())
                                         true

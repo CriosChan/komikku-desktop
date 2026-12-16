@@ -1,6 +1,6 @@
 package komikku.desktop.ui.screens.library
 
-import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.textFieldNavigation
 import komikku.desktop.ui.components.arrowKeyNavigation
 import komikku.desktop.ui.components.InitialDialogFocus
 import komikku.desktop.ui.components.onSecondaryKey
@@ -163,7 +163,7 @@ fun LibraryScreen() {
                                     onValueChange = model::setQuery,
                                     placeholder = { Text("Rechercher dans la bibliothèque…") },
                                     singleLine = true,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).leaveWithUpDown(),
+                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocus).textFieldNavigation(),
                                     trailingIcon = {
                                         TooltipIconButton(Icons.Default.Close, "Fermer") {
                                             model.setQuery("")

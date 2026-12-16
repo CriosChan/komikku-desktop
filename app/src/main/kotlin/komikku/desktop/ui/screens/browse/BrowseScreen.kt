@@ -1,6 +1,6 @@
 package komikku.desktop.ui.screens.browse
 
-import komikku.desktop.ui.components.leaveWithUpDown
+import komikku.desktop.ui.components.textFieldNavigation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -172,7 +172,7 @@ private fun SourcesTab(onGoToExtensions: () -> Unit) {
             leadingIcon = { Icon(Icons.Default.Search, null) },
             singleLine = true,
             modifier =
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).leaveWithUpDown().onKeyEvent {
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).textFieldNavigation().onKeyEvent {
                     if (it.key == Key.Enter && query.isNotBlank()) {
                         navigator.push(Route.GlobalSearch(query.trim()))
                         true
