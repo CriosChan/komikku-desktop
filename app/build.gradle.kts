@@ -56,7 +56,11 @@ compose.desktop {
         // which may be a distro build without them.
         javaHome =
             javaToolchains
-                .launcherFor { languageVersion.set(JavaLanguageVersion.of(libs.versions.jvmTarget.get())) }
+                .launcherFor {
+                    languageVersion.set(JavaLanguageVersion.of(libs.versions.packagingJdk.get()))
+                    // Distro JDKs often ship without jlink/jpackage: take (or download) a Temurin.
+                    vendor.set(JvmVendorSpec.ADOPTIUM)
+                }
                 .get()
                 .metadata.installationPath.asFile.absolutePath
         jvmArgs += listOf(
@@ -65,6 +69,9 @@ compose.desktop {
             "-XX:MaxHeapFreeRatio=30",
             "-XX:MinHeapFreeRatio=10",
             "-Dfile.encoding=UTF-8",
+            // Native libraries (SQLite, Skia, SDL) and LWJGL's Unsafe use, without JDK 25 warnings.
+            "--enable-native-access=ALL-UNNAMED",
+            "--sun-misc-unsafe-memory-access=allow",
             // JCEF (optional WebView) needs these on JBR/OpenJDK 17+
             "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
             "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",

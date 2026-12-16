@@ -4,6 +4,9 @@ compose = "1.13.0"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 jvmTarget = "21"
+# JDK used for jlink/jpackage (bundled runtime + native launcher). The launcher of 21.0.7 crashes in setenv on
+# recent glibc/kernels.
+packagingJdk = "25"
 okhttp = "5.5.1" # Major version is locked by Tachiyomi extensions
 dex2jar = "2.4.39"
 sqldelight = "2.4.1"
