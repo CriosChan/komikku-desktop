@@ -29,6 +29,8 @@ object DesktopWorkManager {
         if (WorkManagerImpl.getInstance() != null) return
         val configuration = Configuration.Builder()
             .setDefaultProcessName(context.packageName)
+            // -Dkomikku.desktop.debugWork: WorkManager's own scheduling/run logs
+            .setMinimumLoggingLevel(if (System.getProperty("komikku.desktop.debugWork") != null) android.util.Log.DEBUG else android.util.Log.WARN)
             // A start-up check reaching an Android-only API must not take the app down.
             .setInitializationExceptionHandler { logcat(LogPriority.WARN, it) { "WorkManager start-up check" } }
             .build()

@@ -321,6 +321,12 @@ public class CustomContext extends Context {
 
     @Override
     public File getDatabasePath(String s) {
+        if (s.startsWith(File.separator)) {
+            // Absolute path (as Android allows): used as is
+            File file = new File(s);
+            file.getParentFile().mkdirs();
+            return file;
+        }
         File dir = new File(androidFiles.getRootDir(), "databases");
         dir.mkdirs();
         return new File(dir, s);

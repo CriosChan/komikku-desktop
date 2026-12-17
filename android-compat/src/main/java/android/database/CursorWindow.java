@@ -197,9 +197,18 @@ public class CursorWindow extends SQLiteClosable {
         try {
             jumpToRow(row);
             String clazz = resultSet.getMetaData().getColumnClassName(column + 1);
-            resultSet.getObject(column + 1);
-            if(resultSet.wasNull())
+            Object value = resultSet.getObject(column + 1);
+            if(resultSet.wasNull() || value == null)
                 return Cursor.FIELD_TYPE_NULL;
+            // The stored value decides, as in SQLite (a column's declared type doesn't)
+            if(value instanceof byte[])
+                return Cursor.FIELD_TYPE_BLOB;
+            if(value instanceof String)
+                return Cursor.FIELD_TYPE_STRING;
+            if(value instanceof Integer || value instanceof Long || value instanceof Short || value instanceof Byte || value instanceof Boolean)
+                return Cursor.FIELD_TYPE_INTEGER;
+            if(value instanceof Double || value instanceof Float)
+                return Cursor.FIELD_TYPE_FLOAT;
             if(clazz.equals(String.class.getName()))
                 return Cursor.FIELD_TYPE_STRING;
             else if(clazz.equals(Integer.class.getName()) || clazz.equals(Long.class.getName()) || clazz.equals(Short.class.getName()) || clazz.equals(Byte.class.getName()) || clazz.equals(Boolean.class.getName()))
@@ -236,7 +245,17 @@ public class CursorWindow extends SQLiteClosable {
      * @return The value of the field as a byte array.
      */
     public byte[] getBlob(int row, int column) {
-        throw new NotImplementedError("Not implemented!");
+        acquireReference();
+        try {
+            jumpToRow(row);
+            Object value = resultSet.getObject(column + 1);
+            if (value == null) return null;
+            if (value instanceof byte[]) return (byte[]) value;
+            if (value instanceof String) return ((String) value).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            throw new SQLiteException("Field at (" + row + ", " + column + ") is not a blob: " + value.getClass().getName());
+        } finally {
+            releaseReference();
+        }
     }
     /**
      * Gets the value of the field at the specified row and column index as a string.
