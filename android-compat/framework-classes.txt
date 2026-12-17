@@ -11,3 +11,11 @@ android.util.ArraySet
 android.util.EmptyArray
 android.util.AndroidException
 android.app.job.JobScheduler
+android.app.Notification
+android.media.AudioAttributes
+android.util.SparseIntArray
+android.util.IntArray
+android.audio.policy.configuration.V7_0.AudioUsage
+android.app.Flags
+android.app.FeatureFlags
+android.app.FeatureFlagsImpl

@@ -53,6 +53,8 @@ public class ActivityManager {
     }
 
     public static boolean isUserAMonkey() { return false; }
+    public static boolean isLowRamDeviceStatic() { return false; }
+    public static boolean isHighEndGfx() { return true; }
     public static boolean isRunningInTestHarness() { return false; }
     public static boolean isRunningInUserTestHarness() { return false; }
     public static boolean isLowMemoryKillReportSupported() { return false; }

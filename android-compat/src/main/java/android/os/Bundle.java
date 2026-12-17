@@ -884,6 +884,51 @@ public final class Bundle extends BaseBundle implements Cloneable, Parcelable {
      * @param key a String, or null
      * @return a Parcelable[] value, or null
      */
+    // API 33 type-safe getters
+    @Nullable
+    public <T> T getParcelable(@Nullable String key, @androidx.annotation.NonNull Class<T> clazz) {
+        unparcel();
+        Object o = mMap.get(key);
+        return clazz.isInstance(o) ? clazz.cast(o) : null;
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public <T> T[] getParcelableArray(@Nullable String key, @androidx.annotation.NonNull Class<T> clazz) {
+        unparcel();
+        Object o = mMap.get(key);
+        if (!(o instanceof Object[] arr)) return null;
+        T[] out = (T[]) java.lang.reflect.Array.newInstance(clazz, arr.length);
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] != null && !clazz.isInstance(arr[i])) return null;
+            out[i] = (T) arr[i];
+        }
+        return out;
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public <T> ArrayList<T> getParcelableArrayList(@Nullable String key, @androidx.annotation.NonNull Class<? extends T> clazz) {
+        unparcel();
+        Object o = mMap.get(key);
+        return o instanceof ArrayList ? (ArrayList<T>) o : null;
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public <T> SparseArray<T> getSparseParcelableArray(@Nullable String key, @androidx.annotation.NonNull Class<? extends T> clazz) {
+        unparcel();
+        Object o = mMap.get(key);
+        return o instanceof SparseArray ? (SparseArray<T>) o : null;
+    }
+
+    @Nullable
+    public <T extends Serializable> T getSerializable(@Nullable String key, @androidx.annotation.NonNull Class<T> clazz) {
+        unparcel();
+        Object o = mMap.get(key);
+        return clazz.isInstance(o) ? clazz.cast(o) : null;
+    }
+
     @Nullable
     public Parcelable[] getParcelableArray(@Nullable String key) {
         unparcel();

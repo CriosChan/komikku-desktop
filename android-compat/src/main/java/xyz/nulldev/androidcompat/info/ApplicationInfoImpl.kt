@@ -14,5 +14,9 @@ class ApplicationInfoImpl(
 
     init {
         super.packageName = appInfoConfig.packageName
+        // The app is built for a current Android: framework code checking the target SDK takes its modern paths
+        // (e.g. notifications without legacy RemoteViews).
+        targetSdkVersion = 36
+        minSdkVersion = 26
     }
 }
