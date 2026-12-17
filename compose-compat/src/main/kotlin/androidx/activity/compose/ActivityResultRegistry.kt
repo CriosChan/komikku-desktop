@@ -73,7 +73,8 @@ internal object DesktopPickers {
         val dialog = FileDialog(null as Frame?, null, FileDialog.SAVE)
         dialog.file = suggestedName
         dialog.isVisible = true
-        return dialog.file?.let { Uri.fromFile(File(dialog.directory, it)) }
+        // Like the system picker, CreateDocument creates the (empty) document
+        return dialog.file?.let { name -> Uri.fromFile(File(dialog.directory, name).apply { createNewFile() }) }
     }
 
     private fun pickFolder(): Uri? {
