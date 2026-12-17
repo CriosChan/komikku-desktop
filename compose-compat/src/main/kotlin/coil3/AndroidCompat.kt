@@ -25,3 +25,7 @@ fun Image.toAndroidBitmap(): android.graphics.Bitmap {
 
 private fun SkiaImage.toComposeBufferedImage() =
     org.jetbrains.skia.Bitmap.makeFromImage(this).toBufferedImage()
+
+/** Cancels the request attached to a View (Android-only; desktop views never load images). */
+@Suppress("UnusedReceiverParameter")
+fun android.view.View.dispose() = Unit
