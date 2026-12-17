@@ -31,6 +31,7 @@ object DesktopActivities {
                 (intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT))?.let(::start)
             }
             component == ReaderActivity::class.java.name -> openReader(intent)
+            component == "eu.kanade.tachiyomi.crash.CrashActivity" -> CrashLauncher.open(intent)
             component == WebViewActivity::class.java.name -> {
                 intent.getStringExtra("url_key")?.let(::browse)
             }

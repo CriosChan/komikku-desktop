@@ -11,10 +11,15 @@ public class Toast {
     public static final int LENGTH_LONG = 1;
     public static final int LENGTH_SHORT = 0;
 
-    private CharSequence text;
+    /** Shows toasts on desktop (set by the desktop shell); null: printed on the console. */
+    public static volatile java.util.function.BiConsumer<CharSequence, Integer> presenter;
 
-    private Toast(CharSequence text) {
+    private CharSequence text;
+    private int duration;
+
+    private Toast(CharSequence text, int duration) {
         this.text = text;
+        this.duration = duration;
     }
 
     public Toast(android.content.Context context) {
@@ -22,12 +27,12 @@ public class Toast {
     }
 
     public void show() {
-        System.out.printf("made a Toast: \"%s\"\n", text.toString());
+        java.util.function.BiConsumer<CharSequence, Integer> p = presenter;
+        if (p != null) p.accept(text, duration);
+        else System.out.printf("made a Toast: \"%s\"\n", text);
     }
 
-    public void cancel() {
-        throw new RuntimeException("Stub!");
-    }
+    public void cancel() {}
 
     public void setView(android.view.View view) {
         throw new RuntimeException("Stub!");
@@ -38,11 +43,11 @@ public class Toast {
     }
 
     public void setDuration(int duration) {
-        throw new RuntimeException("Stub!");
+        this.duration = duration;
     }
 
     public int getDuration() {
-        throw new RuntimeException("Stub!");
+        return duration;
     }
 
     public void setMargin(float horizontalMargin, float verticalMargin) {
@@ -74,18 +79,18 @@ public class Toast {
     }
 
     public static Toast makeText(android.content.Context context, java.lang.CharSequence text, int duration) {
-        return new Toast(text);
+        return new Toast(text, duration);
     }
 
     public static android.widget.Toast makeText(android.content.Context context, int resId, int duration) throws android.content.res.Resources.NotFoundException {
-        throw new RuntimeException("Stub!");
+        return new Toast(context.getResources().getText(resId), duration);
     }
 
     public void setText(int resId) {
-        throw new RuntimeException("Stub!");
+        this.text = android.content.res.Resources.getSystem().getText(resId);
     }
 
     public void setText(java.lang.CharSequence s) {
-        throw new RuntimeException("Stub!");
+        this.text = s;
     }
 }

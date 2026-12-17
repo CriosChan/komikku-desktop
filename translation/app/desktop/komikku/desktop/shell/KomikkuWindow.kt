@@ -118,6 +118,7 @@ private fun MainContent() {
                         .padding(contentPadding)
                         .consumeWindowInsets(contentPadding),
                 )
+                DesktopNotificationsOverlay()
             }
         }
     }

@@ -53,12 +53,16 @@ fun bootstrap(dataRoot: File) {
     }
 
     xyz.nulldev.androidcompat.androidimpl.CustomContext.packageName = eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID
+    DesktopNotifications.install()
+    xyz.nulldev.androidcompat.service.ServiceSupport.mainThread = java.util.concurrent.Executor { SwingUtilities.invokeLater(it) }
     // Architecture components' "main thread" (LiveData…) is the UI thread: Swing's, where Compose and Dispatchers.Main run
     ArchTaskExecutor.getInstance().setDelegate(object : TaskExecutor() {
         private val io = DefaultTaskExecutor()
         override fun executeOnDiskIO(runnable: Runnable) = io.executeOnDiskIO(runnable)
         override fun postToMainThread(runnable: Runnable) = SwingUtilities.invokeLater(runnable)
-        override fun isMainThread(): Boolean = SwingUtilities.isEventDispatchThread()
+        // the android main Looper counts too (Handler(Looper.getMainLooper()) users, e.g. LifecycleService)
+        override fun isMainThread(): Boolean =
+            SwingUtilities.isEventDispatchThread() || android.os.Looper.getMainLooper()?.isCurrentThread == true
     })
     app = App()
     startKoin {
