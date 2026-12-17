@@ -69,7 +69,11 @@ object AndroidVectors {
         return parse(resolve(xml), density)
     }
 
-    fun parse(xml: String, density: Density): ImageVector = loadXmlImageVector(InputSource(StringReader(xml)), density)
+    // the desktop parser only knows "dp"/"px": "24.0dip" is Android's alias of dp
+    fun parse(xml: String, density: Density): ImageVector =
+        loadXmlImageVector(InputSource(StringReader(xml.replace(DIP, "$1dp\""))), density)
+
+    private val DIP = Regex("([0-9.])dip\"")
 
     /** `?attr/…` → black, `@color/…` → its value, so the desktop parser gets plain colors. */
     fun resolve(xml: String): String = xml
