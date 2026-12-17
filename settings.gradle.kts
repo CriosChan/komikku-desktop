@@ -33,7 +33,7 @@ include(":app")
 // ---- Translation layer: Komikku's own modules (submodule komikku/), built for the JVM.
 // Each project's directory is the module inside the submodule (sources used as is); its build script and the
 // desktop replacements of Android-only files live in translation/<module>/.
-val komikkuModules = listOf("i18n", "i18n-sy", "i18n-kmk", "core/common", "source-api", "domain", "data", "presentation-core")
+val komikkuModules = listOf("i18n", "i18n-sy", "i18n-kmk", "core/common", "core/archive", "core-metadata", "source-api", "domain", "data", "presentation-core", "telemetry", "source-local")
 komikkuModules.forEach { module ->
     val path = ":komikku-" + module.replace('/', '-')
     include(path)

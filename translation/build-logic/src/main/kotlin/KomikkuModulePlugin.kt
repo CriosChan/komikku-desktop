@@ -23,17 +23,20 @@ class KomikkuModulePlugin : Plugin<Project> {
         val ext = project.extensions.create("komikkuModule", KomikkuModuleExtension::class.java)
         project.layout.buildDirectory.set(project.rootDir.resolve("build/komikku/$module"))
 
-        val overridden: Set<String> =
-            overrideDir.takeIf { it.isDirectory }?.walkTopDown()?.filter { it.isFile }
-                ?.map { it.relativeTo(overrideDir).invariantSeparatorsPath }?.toSet().orEmpty()
-
-        fun SourceDirectorySet.translate(vararg originals: String) {
+        /**
+         * Adds [originals] (dirs of the submodule) plus [overrides] to this source set; a file in [overrides]
+         * hides the original at the same relative path, and [KomikkuModuleExtension.exclude]d paths are dropped.
+         */
+        fun SourceDirectorySet.translate(overrides: File, vararg originals: String, addOverrides: Boolean = true) {
+            val overridden: Set<String> =
+                overrides.takeIf { it.isDirectory }?.walkTopDown()?.filter { it.isFile }
+                    ?.map { it.relativeTo(overrides).invariantSeparatorsPath }?.toSet().orEmpty()
             originals.map { project.file(it) }.filter { it.isDirectory }.forEach { srcDir(it) }
-            if (overrideDir.isDirectory) srcDir(overrideDir)
+            if (addOverrides && overrides.isDirectory) srcDir(overrides)
             exclude { element ->
-                val file = element.file
                 val path = element.relativePath.pathString
-                !file.startsWith(overrideDir) && (path in overridden || ext.excluded.any { path == it || path.startsWith("$it/") })
+                !element.file.startsWith(overrides) &&
+                    (path in overridden || ext.excluded.any { path == it || path.startsWith("$it/") })
             }
         }
 
@@ -61,22 +64,25 @@ class KomikkuModulePlugin : Plugin<Project> {
         project.plugins.withId("org.jetbrains.kotlin.jvm") {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
             kotlin.jvmToolchain(jdk)
-            kotlin.sourceSets.getByName("main").kotlin.translate("src/main/java", "src/main/kotlin")
-            // Kotlin also compiles the .kt files of the Java source set (src/main/java): filter those too.
+            kotlin.sourceSets.getByName("main").kotlin.translate(overrideDir, "src/main/java", "src/main/kotlin")
+            // Kotlin also compiles the .kt files of the Java source set (src/main/java): filter those the same way.
             project.extensions.getByType(org.gradle.api.plugins.JavaPluginExtension::class.java)
-                .sourceSets.getByName("main").java.exclude { element ->
-                    val path = element.relativePath.pathString
-                    !element.file.startsWith(overrideDir) &&
-                        (path in overridden || ext.excluded.any { path == it || path.startsWith("$it/") })
-                }
+                .sourceSets.getByName("main").java.translate(overrideDir, addOverrides = false)
         }
         project.plugins.withId("org.jetbrains.kotlin.multiplatform") {
+            // KMP modules: overrides live in override/<sourceSet>/.
             val kmp = project.extensions.getByType(KotlinMultiplatformExtension::class.java)
             kmp.jvmToolchain(jdk)
-            kmp.sourceSets.matching { it.name == "commonMain" }.configureEach { kotlin.translate() }
-            kmp.sourceSets.matching { it.name == "jvmMain" }.configureEach {
-                // androidMain's actuals don't apply: translation/<module>/jvmMain provides the JVM ones.
-                translationDir.resolve("jvmMain").takeIf { it.isDirectory }?.let { kotlin.srcDir(it) }
+            kmp.sourceSets.matching { it.name == "commonMain" }.configureEach {
+                kotlin.translate(overrideDir.resolve("commonMain"))
+            }
+            project.afterEvaluate {
+                kmp.sourceSets.matching { it.name == "jvmMain" }.configureEach {
+                    // Extra JVM actuals written for the desktop.
+                    translationDir.resolve("jvmMain").takeIf { it.isDirectory }?.let { kotlin.srcDir(it) }
+                    // androidMain is often plain JVM code (Context, UniFile…): reuse it, with overrides.
+                    if (ext.reuseAndroidMain) kotlin.translate(overrideDir.resolve("androidMain"), "src/androidMain/kotlin")
+                }
             }
         }
     }
@@ -89,6 +95,9 @@ open class KomikkuModuleExtension {
     fun exclude(vararg paths: String) {
         excluded += paths
     }
+
+    /** KMP: compile src/androidMain as the JVM source set (overrides in override/androidMain). */
+    var reuseAndroidMain = false
 }
 
 private fun File.startsWith(dir: File) = canonicalPath.startsWith(dir.canonicalPath + File.separator)
