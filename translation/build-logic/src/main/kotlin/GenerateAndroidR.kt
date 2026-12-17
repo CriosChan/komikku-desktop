@@ -2,6 +2,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
@@ -267,18 +268,23 @@ abstract class GenerateViewBindings : DefaultTask() {
     @get:Input
     abstract val packageName: Property<String>
 
+    /** Layout names (without .xml) whose binding isn't generated: their views are replaced on the desktop. */
+    @get:Input
+    abstract val excludedLayouts: SetProperty<String>
+
     @get:OutputDirectory
     abstract val sourceDir: DirectoryProperty
 
     @TaskAction
     fun generate() {
+        val excluded = excludedLayouts.getOrElse(emptySet())
         val pkg = packageName.get() + ".databinding"
         val out = sourceDir.get().asFile.resolve(pkg.replace('.', '/'))
         out.deleteRecursively()
         out.mkdirs()
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         layoutDirs.files.filter { it.isDirectory }.flatMap { it.listFiles().orEmpty().toList() }
-            .filter { it.extension == "xml" }.forEach { file ->
+            .filter { it.extension == "xml" && it.nameWithoutExtension !in excluded }.forEach { file ->
                 val root = factory.newDocumentBuilder().parse(file).documentElement
                 val className = file.nameWithoutExtension.split('_').joinToString("") { it.replaceFirstChar(Char::uppercase) } + "Binding"
                 val fields = mutableListOf<Pair<String, String>>()

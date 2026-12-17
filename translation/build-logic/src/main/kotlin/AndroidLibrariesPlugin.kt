@@ -42,6 +42,8 @@ class AndroidLibrariesPlugin : Plugin<Project> {
             if (name.endsWith("ompileClasspath")) exclude(mapOf("group" to "com.github.Suwayomi", "module" to "android-jar"))
             // Komikku uses mihon's Injekt; android-compat's bundle brings Suwayomi's Koin-backed one (same packages).
             exclude(mapOf("group" to "com.github.null2264", "module" to "injekt-koin"))
+            // Android's Main dispatcher (main Looper) would replace Swing's: Compose desktop needs Main = the EDT.
+            exclude(mapOf("group" to "org.jetbrains.kotlinx", "module" to "kotlinx-coroutines-android"))
             if (isCanBeResolved && (name.endsWith("CompileClasspath") || name.endsWith("RuntimeClasspath") ||
                     name == "compileClasspath" || name == "runtimeClasspath")
             ) {

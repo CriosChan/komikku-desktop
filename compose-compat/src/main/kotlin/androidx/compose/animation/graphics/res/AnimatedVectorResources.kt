@@ -22,7 +22,9 @@ fun AnimatedImageVector.Companion.animatedVectorResource(id: Int): AnimatedImage
             AndroidVectors.load(ResourceTable.identifier("drawable", drawable), density)
         } else {
             // Inline <aapt:attr name="android:drawable"><vector …></aapt:attr>
+            // (its namespace is declared on the <animated-vector> root: repeat it for the standalone document)
             val inline = Regex("<vector[\\s\\S]*?</vector>").find(xml)!!.value
+                .replaceFirst("<vector", "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\"")
             AndroidVectors.parse(AndroidVectors.resolve(inline), density)
         }
         // The constructor is internal to Compose: reflection.
