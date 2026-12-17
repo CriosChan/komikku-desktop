@@ -1,0 +1,17 @@
+--- a/eu/kanade/presentation/browse/components/BrowseIcons.kt
++++ b/eu/kanade/presentation/browse/components/BrowseIcons.kt
+@@ -127,13 +127,7 @@
+     return produceState<Result<ImageBitmap>>(initialValue = Result.Loading, this) {
+         withIOContext {
+             value = try {
+-                val appInfo = ExtensionLoader.getExtensionPackageInfoFromPkgName(context, pkgName)!!.applicationInfo!!
+-                val appResources = context.packageManager.getResourcesForApplication(appInfo)
+-                Result.Success(
+-                    appResources.getDrawableForDensity(appInfo.icon, density, null)!!
+-                        .toBitmap()
+-                        .asImageBitmap(),
+-                )
++                Result.Success(komikku.desktop.extension.ExtensionIcons.forPackage(pkgName)!!)
+             } catch (e: Exception) {
+                 Result.Error
+             }

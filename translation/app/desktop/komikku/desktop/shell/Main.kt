@@ -6,6 +6,10 @@ import androidx.compose.ui.window.application
 import ca.gosyer.appdirs.AppDirs
 import dev.icerock.moko.resources.MokoResources
 import eu.kanade.tachiyomi.App
+import androidx.arch.core.executor.ArchTaskExecutor
+import androidx.arch.core.executor.DefaultTaskExecutor
+import androidx.arch.core.executor.TaskExecutor
+import javax.swing.SwingUtilities
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import xyz.nulldev.androidcompat.AndroidCompat
@@ -49,6 +53,13 @@ fun bootstrap(dataRoot: File) {
     }
 
     xyz.nulldev.androidcompat.androidimpl.CustomContext.packageName = eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID
+    // Architecture components' "main thread" (LiveData…) is the UI thread: Swing's, where Compose and Dispatchers.Main run
+    ArchTaskExecutor.getInstance().setDelegate(object : TaskExecutor() {
+        private val io = DefaultTaskExecutor()
+        override fun executeOnDiskIO(runnable: Runnable) = io.executeOnDiskIO(runnable)
+        override fun postToMainThread(runnable: Runnable) = SwingUtilities.invokeLater(runnable)
+        override fun isMainThread(): Boolean = SwingUtilities.isEventDispatchThread()
+    })
     app = App()
     startKoin {
         modules(

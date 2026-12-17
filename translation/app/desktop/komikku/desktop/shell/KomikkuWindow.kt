@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.desktopConfiguration
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
@@ -54,7 +55,7 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
     Window(
         onCloseRequest = onCloseRequest,
         title = "Komikku",
-        state = rememberWindowState(width = 1280.dp, height = 860.dp),
+        state = rememberWindowState(size = initialWindowSize()),
     ) {
         DesktopActivities.window = window
         ProvideAndroidLocals {
@@ -63,6 +64,18 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
             }
         }
     }
+}
+
+/** 1280×860, shrunk to fit the screen's usable area (small laptop screens, handhelds). */
+private fun initialWindowSize(): DpSize {
+    val bounds = runCatching {
+        val env = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+        val scale = env.defaultScreenDevice.defaultConfiguration.defaultTransform.scaleX.toFloat()
+        env.maximumWindowBounds.let { DpSize((it.width / scale).dp, (it.height / scale).dp) }
+    }.getOrNull()
+    val width = bounds?.width?.let { minOf(1280.dp, it * 0.95f) } ?: 1280.dp
+    val height = bounds?.height?.let { minOf(860.dp, it * 0.95f) } ?: 860.dp
+    return DpSize(width, height)
 }
 
 /** What MainActivity composes: banners, then the Voyager navigator starting at HomeScreen. */

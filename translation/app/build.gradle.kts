@@ -210,6 +210,11 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime:2.10.0")
 
     // JVM libraries
+    implementation(libs.apksig) // extension APK signatures (see komikku.desktop.extension.DesktopApk)
+    implementation(libs.dex2jar.translator)
+    implementation(libs.dex2jar.tools)
+    implementation(libs.apk.parser)
+    implementation(libs.asm)
     implementation(libs.rxjava)
     implementation(libs.bundles.okhttp)
     implementation(libs.serialization.json)
