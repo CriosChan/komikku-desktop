@@ -68,7 +68,7 @@ public class SystemProperties {
      * @return an empty string if the key isn't found
      */
     public static String get(String key) {
-        return native_get(key);
+        return native_get(key, "");
     }
     /**
      * Get the value for the given key.
