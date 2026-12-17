@@ -265,7 +265,7 @@ public class Resources {
      *         possibly styled text information.
      */
     @NonNull public CharSequence getText(@StringRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getString(id);
     }
 
     /**
@@ -312,7 +312,7 @@ public class Resources {
     @NonNull
     public CharSequence getQuantityText(@PluralsRes int id, int quantity)
             throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getQuantityString(id, quantity);
     }
 
     /**
@@ -331,7 +331,7 @@ public class Resources {
      */
     @NonNull
     public String getString(@StringRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getString(id);
     }
 
 
@@ -355,7 +355,7 @@ public class Resources {
      */
     @NonNull
     public String getString(@StringRes int id, Object... formatArgs) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getString(id, formatArgs);
     }
 
     /**
@@ -386,7 +386,7 @@ public class Resources {
     @NonNull
     public String getQuantityString(@PluralsRes int id, int quantity, Object... formatArgs)
             throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getQuantityString(id, quantity, formatArgs);
     }
 
     /**
@@ -411,7 +411,7 @@ public class Resources {
      */
     @NonNull
     public String getQuantityString(@PluralsRes int id, int quantity) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getQuantityString(id, quantity);
     }
 
     /**
@@ -429,7 +429,7 @@ public class Resources {
      *         possibly styled text information, or def if id is 0 or not found.
      */
     public CharSequence getText(@StringRes int id, CharSequence def) {
-        throw new RuntimeException("Stub!");
+        try { return xyz.nulldev.androidcompat.res.ResourceTable.getString(id); } catch (RuntimeException e) { return def; }
     }
 
     /**
@@ -445,7 +445,7 @@ public class Resources {
      */
     @NonNull
     public CharSequence[] getTextArray(@ArrayRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getStringArray(id);
     }
 
     /**
@@ -462,7 +462,7 @@ public class Resources {
     @NonNull
     public String[] getStringArray(@ArrayRes int id)
             throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getStringArray(id);
     }
 
     /**
@@ -478,7 +478,7 @@ public class Resources {
      */
     @NonNull
     public int[] getIntArray(@ArrayRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getIntArray(id);
     }
 
     /**
@@ -516,7 +516,7 @@ public class Resources {
      * @see #getDimensionPixelSize
      */
     public float getDimension(@DimenRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getDimension(id);
     }
 
     /**
@@ -539,7 +539,7 @@ public class Resources {
      * @see #getDimensionPixelSize
      */
     public int getDimensionPixelOffset(@DimenRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return (int) xyz.nulldev.androidcompat.res.ResourceTable.getDimension(id);
     }
 
     /**
@@ -563,7 +563,7 @@ public class Resources {
      * @see #getDimensionPixelOffset
      */
     public int getDimensionPixelSize(@DimenRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return Math.round(xyz.nulldev.androidcompat.res.ResourceTable.getDimension(id));
     }
 
     /**
@@ -737,7 +737,7 @@ public class Resources {
     @ColorInt
     @Deprecated
     public int getColor(@ColorRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getColor(id);
     }
 
     /**
@@ -758,7 +758,7 @@ public class Resources {
      */
     @ColorInt
     public int getColor(@ColorRes int id, @Nullable Theme theme) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getColor(id);
     }
 
     /**
@@ -828,7 +828,7 @@ public class Resources {
      * @return Returns the boolean value contained in the resource.
      */
     public boolean getBoolean(@BoolRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getBoolean(id);
     }
 
     /**
@@ -843,7 +843,7 @@ public class Resources {
      * @return Returns the integer value contained in the resource.
      */
     public int getInteger(@IntegerRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.getInteger(id);
     }
 
     /**
@@ -876,7 +876,7 @@ public class Resources {
      */
     @NonNull
     public InputStream openRawResource(@RawRes int id) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        return xyz.nulldev.androidcompat.res.ResourceTable.open(id);
     }
 
     /**
@@ -1400,7 +1400,7 @@ public class Resources {
      *         resource was found.  (0 is not a valid resource ID.)
      */
     public int getIdentifier(String name, String defType, String defPackage) {
-        throw new RuntimeException("Stub!");
+        String n = name.contains("/") ? name.substring(name.indexOf('/') + 1) : name; String t = name.contains("/") ? name.substring(name.indexOf(':') + 1, name.indexOf('/')) : defType; return xyz.nulldev.androidcompat.res.ResourceTable.identifier(t, n);
     }
 
     /**
@@ -1418,7 +1418,7 @@ public class Resources {
      * @see #getResourceEntryName
      */
     public String getResourceName(@AnyRes int resid) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        xyz.nulldev.androidcompat.res.ResourceTable.Entry e = xyz.nulldev.androidcompat.res.ResourceTable.entry(resid); if (e == null) throw new NotFoundException("#" + resid); return e.getPkg() + ":" + e.getType() + "/" + e.getName();
     }
 
     /**
@@ -1466,7 +1466,7 @@ public class Resources {
      * @see #getResourceName
      */
     public String getResourceEntryName(@AnyRes int resid) throws NotFoundException {
-        throw new RuntimeException("Stub!");
+        xyz.nulldev.androidcompat.res.ResourceTable.Entry e = xyz.nulldev.androidcompat.res.ResourceTable.entry(resid); if (e == null) throw new NotFoundException("#" + resid); return e.getName();
     }
 
     /**

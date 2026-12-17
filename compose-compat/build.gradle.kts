@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose)
+    id("komikku.android-libraries")
 }
 
 kotlin {
@@ -15,4 +16,8 @@ dependencies {
     api(compose.desktop.common)
     api(compose.foundation)
     api("org.jetbrains.compose.ui:ui-backhandler:${libs.versions.compose.get()}")
+    api(compose.material3)
+    api(compose.animationGraphics)
+    // ActivityResultContracts & co (their Android classes.jar; the Compose functions are reimplemented here)
+    api("androidx.activity:activity:1.13.0")
 }

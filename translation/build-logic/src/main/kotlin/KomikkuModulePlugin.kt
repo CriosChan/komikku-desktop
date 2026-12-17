@@ -44,22 +44,7 @@ class KomikkuModulePlugin : Plugin<Project> {
             project.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
                 .findVersion("jvmTarget").get().requiredVersion.toInt()
 
-        // Android libraries (`group:name:version@aar`) are consumed through their classes.jar.
-        val artifactType = org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE
-        project.dependencies.registerTransform(AarToJar::class.java) {
-            from.attribute(artifactType, "aar")
-            to.attribute(artifactType, "jar")
-        }
-        project.dependencies.attributesSchema.attribute(org.gradle.api.attributes.LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE) {
-            compatibilityRules.add(AarIsClasses::class.java)
-        }
-        project.configurations.configureEach {
-            if (isCanBeResolved && (name.endsWith("CompileClasspath") || name.endsWith("RuntimeClasspath") ||
-                    name == "compileClasspath" || name == "runtimeClasspath")
-            ) {
-                attributes.attribute(artifactType, "jar")
-            }
-        }
+        project.pluginManager.apply(AndroidLibrariesPlugin::class.java)
 
         project.plugins.withId("org.jetbrains.kotlin.jvm") {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)

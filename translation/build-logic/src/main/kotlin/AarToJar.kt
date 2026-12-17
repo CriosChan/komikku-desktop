@@ -30,3 +30,23 @@ class AarIsClasses : org.gradle.api.attributes.AttributeCompatibilityRule<org.gr
         if (details.producerValue?.name == "aar") details.compatible()
     }
 }
+
+/** A JVM consumer may use an Android (androidJvm) library: its classes.jar is plain bytecode. */
+abstract class AndroidJvmIsJvm : org.gradle.api.attributes.AttributeCompatibilityRule<org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType> {
+    override fun execute(details: org.gradle.api.attributes.CompatibilityCheckDetails<org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType>) {
+        if (details.consumerValue == org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm &&
+            details.producerValue == org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.androidJvm
+        ) {
+            details.compatible()
+        }
+    }
+}
+
+/** …but when a KMP library has both, take the JVM one. */
+abstract class PreferJvm : org.gradle.api.attributes.AttributeDisambiguationRule<org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType> {
+    override fun execute(details: org.gradle.api.attributes.MultipleCandidatesDetails<org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType>) {
+        if (org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm in details.candidateValues) {
+            details.closestMatch(org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.jvm)
+        }
+    }
+}

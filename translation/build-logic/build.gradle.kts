@@ -17,5 +17,9 @@ gradlePlugin {
             id = "komikku.module"
             implementationClass = "KomikkuModulePlugin"
         }
+        register("androidLibraries") {
+            id = "komikku.android-libraries"
+            implementationClass = "AndroidLibrariesPlugin"
+        }
     }
 }
