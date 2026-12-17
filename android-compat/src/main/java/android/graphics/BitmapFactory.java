@@ -449,6 +449,18 @@ public class BitmapFactory {
     }
 
 
+    public static Bitmap decodeFile(String pathName) {
+        return decodeFile(pathName, null);
+    }
+
+    public static Bitmap decodeFile(String pathName, Options opts) {
+        try (InputStream is = new java.io.FileInputStream(pathName)) {
+            return decodeStream(is, null, opts);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
     /** Desktop: the resource file comes from the generated resource table (R ids). */
     public static Bitmap decodeResource(android.content.res.Resources res, int id) {
         return decodeResource(res, id, null);

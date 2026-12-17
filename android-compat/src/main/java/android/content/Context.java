@@ -2339,6 +2339,11 @@ public abstract class Context extends coil3.PlatformContext {
      */
     @Nullable
     public abstract ComponentName startService(Intent service);
+
+    /** API 26: on the desktop every service is a plain service. */
+    public ComponentName startForegroundService(Intent service) {
+        return startService(service);
+    }
     /**
      * Request that a given application service be stopped.  If the service is
      * not running, nothing happens.  Otherwise it is stopped.  Note that calls

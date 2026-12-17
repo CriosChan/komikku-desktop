@@ -2081,11 +2081,16 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public boolean getKeepScreenOn() {
-        throw new RuntimeException("Stub!");
+        return mDesktopKeepScreenOn;
     }
 
+    /** Desktop: the shell watches this (screen saver inhibition) through {@link #keepScreenOnListener}. */
+    private boolean mDesktopKeepScreenOn;
+    public static volatile java.util.function.Consumer<Boolean> keepScreenOnListener = on -> {};
+
     public void setKeepScreenOn(boolean keepScreenOn) {
-        throw new RuntimeException("Stub!");
+        mDesktopKeepScreenOn = keepScreenOn;
+        keepScreenOnListener.accept(keepScreenOn);
     }
 
     @IdRes
@@ -2340,7 +2345,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public WindowInsets getRootWindowInsets() {
-        throw new RuntimeException("Stub!");
+        return null; // Desktop: no system bars, cutouts…
     }
 
     public @Nullable WindowInsetsController getWindowInsetsController() {
@@ -3240,7 +3245,7 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public final ViewParent getParent() {
-        throw new RuntimeException("Stub!");
+        return null; // Desktop: Compose content isn't in an Android view tree
     }
 
     public void setScrollX(int value) {
@@ -4883,11 +4888,11 @@ public class View implements Drawable.Callback, KeyEvent.Callback,
     }
 
     public boolean performHapticFeedback(int feedbackConstant) {
-        throw new RuntimeException("Stub!");
+        return false;
     }
 
     public boolean performHapticFeedback(int feedbackConstant, int flags) {
-        throw new RuntimeException("Stub!");
+        return false;
     }
 
     public void performHapticFeedbackForInputDevice(int feedbackConstant, int inputDeviceId,

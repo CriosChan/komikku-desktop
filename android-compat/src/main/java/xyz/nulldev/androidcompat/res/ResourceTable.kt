@@ -85,6 +85,39 @@ object ResourceTable {
         return loader.getResourceAsStream(path)!!
     }
 
+    /** An Android XmlResourceParser over a res/xml file (kxml2 does the parsing, AttributeSet maps onto it). */
+    @JvmStatic
+    fun xml(id: Int): android.content.res.XmlResourceParser {
+        val parser = org.kxml2.io.KXmlParser().apply {
+            setFeature(org.xmlpull.v1.XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
+            setInput(open(id), "UTF-8")
+        }
+        val handler = java.lang.reflect.InvocationHandler { _, method, args ->
+            val arguments = args ?: emptyArray()
+            when (method.name) {
+                "close" -> null
+                "getAttributeValue" if arguments.size == 2 && arguments[0] is String? && arguments[1] is String ->
+                    parser.getAttributeValue(arguments[0] as String?, arguments[1] as String)
+                "getPositionDescription" -> parser.positionDescription
+                else -> {
+                    val target = org.kxml2.io.KXmlParser::class.java.methods
+                        .firstOrNull { it.name == method.name && it.parameterTypes.contentEquals(method.parameterTypes) }
+                        ?: throw UnsupportedOperationException("XmlResourceParser.${method.name} on desktop")
+                    try {
+                        target.invoke(parser, *arguments)
+                    } catch (e: java.lang.reflect.InvocationTargetException) {
+                        throw e.targetException
+                    }
+                }
+            }
+        }
+        return java.lang.reflect.Proxy.newProxyInstance(
+            loader,
+            arrayOf(android.content.res.XmlResourceParser::class.java),
+            handler,
+        ) as android.content.res.XmlResourceParser
+    }
+
     // --- values ---
 
     private val values = ConcurrentHashMap<String, Map<String, Element>>()

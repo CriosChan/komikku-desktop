@@ -6,7 +6,8 @@ plugins {
 dependencies {
     api(libs.bundles.shared)
     api(libs.android.stubs)
-    compileOnly(libs.xmlpull)
+    // XmlPullParser implementation (Resources.getXml…)
+    api("net.sf.kxml:kxml2:2.3.0")
     compileOnly(libs.apksig)
     compileOnly(libs.android.annotations)
     api(libs.rhino)

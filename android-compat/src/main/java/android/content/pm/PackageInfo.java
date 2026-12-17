@@ -172,6 +172,9 @@ public class PackageInfo implements Parcelable {
      * in if the flag {@link PackageManager#GET_SIGNATURES} was set.
      */
     public Signature[] signatures;
+
+    /** API 28 signing information (desktop: built from {@link #signatures}). */
+    public SigningInfo signingInfo;
     
     /**
      * Application specified preferred configuration

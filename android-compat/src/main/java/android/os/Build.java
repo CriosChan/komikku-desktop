@@ -96,6 +96,8 @@ public class Build {
     }
 
     public static class VERSION {
+        public static final String RELEASE_OR_CODENAME = "desktop";
+        public static final String RELEASE_OR_PREVIEW_DISPLAY = "desktop";
         public static final String BASE_OS = null;
         public static final String CODENAME = null;
         public static final String INCREMENTAL = null;

@@ -1480,6 +1480,11 @@ public class Resources {
      * @throws XmlPullParserException
      * @throws IOException
      */
+    /** Desktop: res/xml files read through the generated resource table. */
+    public XmlResourceParser getXml(int id) throws NotFoundException {
+        return xyz.nulldev.androidcompat.res.ResourceTable.xml(id);
+    }
+
     public void parseBundleExtras(XmlResourceParser parser, Bundle outBundle)
             throws IOException {
         throw new RuntimeException("Stub!");

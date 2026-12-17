@@ -131,7 +131,7 @@ public abstract class PackageManager {
             GET_UNINSTALLED_PACKAGES,
     })
     @Retention(RetentionPolicy.SOURCE)
-    public @interface PackageInfoFlags {}
+    public @interface PackageInfoFlagsBits {}
     /** @hide */
     @IntDef(flag = true, prefix = { "GET_", "MATCH_" }, value = {
             GET_META_DATA,
@@ -147,7 +147,7 @@ public abstract class PackageManager {
             GET_UNINSTALLED_PACKAGES,
     })
     @Retention(RetentionPolicy.SOURCE)
-    public @interface ApplicationInfoFlags {}
+    public @interface ApplicationInfoFlagsBits {}
     /** @hide */
     @IntDef(flag = true, prefix = { "GET_", "MATCH_" }, value = {
             GET_META_DATA,
@@ -168,7 +168,7 @@ public abstract class PackageManager {
             GET_UNINSTALLED_PACKAGES,
     })
     @Retention(RetentionPolicy.SOURCE)
-    public @interface ComponentInfoFlags {}
+    public @interface ComponentInfoFlagsBits {}
     /** @hide */
     @IntDef(flag = true, prefix = { "GET_", "MATCH_" }, value = {
             GET_META_DATA,
@@ -189,7 +189,7 @@ public abstract class PackageManager {
             GET_UNINSTALLED_PACKAGES,
     })
     @Retention(RetentionPolicy.SOURCE)
-    public @interface ResolveInfoFlags {}
+    public @interface ResolveInfoFlagsBits {}
     /** @hide */
     @IntDef(flag = true, prefix = { "GET_", "MATCH_" }, value = {
             GET_META_DATA,
@@ -246,6 +246,7 @@ public abstract class PackageManager {
      * signatures included in the package.
      */
     public static final int GET_SIGNATURES          = 0x00000040;
+    public static final int GET_SIGNING_CERTIFICATES = 0x08000000;
     /**
      * {@link ResolveInfo} flag: return the IntentFilter that
      * was matched for a particular ResolveInfo in
@@ -2607,7 +2608,7 @@ public abstract class PackageManager {
      * @throws NameNotFoundException if a package with the given name cannot be
      *             found on the system.
      */
-    public abstract PackageInfo getPackageInfo(String packageName, @PackageInfoFlags int flags)
+    public abstract PackageInfo getPackageInfo(String packageName, @PackageInfoFlagsBits int flags)
             throws NameNotFoundException;
     /**
      * Retrieve overall information about an application package that is
@@ -2632,7 +2633,7 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract PackageInfo getPackageInfo(VersionedPackage versionedPackage,
-                                               @PackageInfoFlags int flags) throws NameNotFoundException;
+                                               @PackageInfoFlagsBits int flags) throws NameNotFoundException;
     /**
      * Retrieve overall information about an application package that is
      * installed on the system.
@@ -2653,7 +2654,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract PackageInfo getPackageInfoAsUser(String packageName,
-                                                     @PackageInfoFlags int flags, @UserIdInt int userId) throws NameNotFoundException;
+                                                     @PackageInfoFlagsBits int flags, @UserIdInt int userId) throws NameNotFoundException;
     /**
      * Map from the current package names in use on the device to whatever
      * the current canonical name of that package is.
@@ -2728,7 +2729,7 @@ public abstract class PackageManager {
      * @throws NameNotFoundException if a package with the given name cannot be
      *             found on the system.
      */
-    public abstract int[] getPackageGids(String packageName, @PackageInfoFlags int flags)
+    public abstract int[] getPackageGids(String packageName, @PackageInfoFlagsBits int flags)
             throws NameNotFoundException;
     /**
      * Return the UID associated with the given package name.
@@ -2742,7 +2743,7 @@ public abstract class PackageManager {
      * @throws NameNotFoundException if a package with the given name can not be
      *             found on the system.
      */
-    public abstract int getPackageUid(String packageName, @PackageInfoFlags int flags)
+    public abstract int getPackageUid(String packageName, @PackageInfoFlagsBits int flags)
             throws NameNotFoundException;
     /**
      * Return the UID associated with the given package name.
@@ -2774,7 +2775,7 @@ public abstract class PackageManager {
      *             found on the system.
      * @hide
      */
-    public abstract int getPackageUidAsUser(String packageName, @PackageInfoFlags int flags,
+    public abstract int getPackageUidAsUser(String packageName, @PackageInfoFlagsBits int flags,
                                             @UserIdInt int userId) throws NameNotFoundException;
     /**
      * Retrieve all of the information we know about a particular permission.
@@ -2852,10 +2853,10 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract ApplicationInfo getApplicationInfo(String packageName,
-                                                       @ApplicationInfoFlags int flags) throws NameNotFoundException;
+                                                       @ApplicationInfoFlagsBits int flags) throws NameNotFoundException;
     /** {@hide} */
     public abstract ApplicationInfo getApplicationInfoAsUser(String packageName,
-                                                             @ApplicationInfoFlags int flags, @UserIdInt int userId) throws NameNotFoundException;
+                                                             @ApplicationInfoFlagsBits int flags, @UserIdInt int userId) throws NameNotFoundException;
     /**
      * Retrieve all of the information we know about a particular activity
      * class.
@@ -2870,7 +2871,7 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract ActivityInfo getActivityInfo(ComponentName component,
-                                                 @ComponentInfoFlags int flags) throws NameNotFoundException;
+                                                 @ComponentInfoFlagsBits int flags) throws NameNotFoundException;
     /**
      * Retrieve all of the information we know about a particular receiver
      * class.
@@ -2885,7 +2886,7 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract ActivityInfo getReceiverInfo(ComponentName component,
-                                                 @ComponentInfoFlags int flags) throws NameNotFoundException;
+                                                 @ComponentInfoFlagsBits int flags) throws NameNotFoundException;
     /**
      * Retrieve all of the information we know about a particular service class.
      *
@@ -2899,7 +2900,7 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract ServiceInfo getServiceInfo(ComponentName component,
-                                               @ComponentInfoFlags int flags) throws NameNotFoundException;
+                                               @ComponentInfoFlagsBits int flags) throws NameNotFoundException;
     /**
      * Retrieve all of the information we know about a particular content
      * provider class.
@@ -2914,7 +2915,7 @@ public abstract class PackageManager {
      *             found on the system.
      */
     public abstract ProviderInfo getProviderInfo(ComponentName component,
-                                                 @ComponentInfoFlags int flags) throws NameNotFoundException;
+                                                 @ComponentInfoFlagsBits int flags) throws NameNotFoundException;
     /**
      * Return a List of all packages that are installed on the device.
      *
@@ -2928,7 +2929,7 @@ public abstract class PackageManager {
      *         applications with data directory i.e. applications which had been
      *         deleted with {@code DONT_DELETE_DATA} flag set).
      */
-    public abstract List<PackageInfo> getInstalledPackages(@PackageInfoFlags int flags);
+    public abstract List<PackageInfo> getInstalledPackages(@PackageInfoFlagsBits int flags);
     /**
      * Return a List of all installed packages that are currently holding any of
      * the given permissions.
@@ -2945,7 +2946,7 @@ public abstract class PackageManager {
      *         deleted with {@code DONT_DELETE_DATA} flag set).
      */
     public abstract List<PackageInfo> getPackagesHoldingPermissions(
-            String[] permissions, @PackageInfoFlags int flags);
+            String[] permissions, @PackageInfoFlagsBits int flags);
     /**
      * Return a List of all packages that are installed on the device, for a
      * specific user.
@@ -2963,7 +2964,7 @@ public abstract class PackageManager {
      * @hide
      */
     @SystemApi
-    public abstract List<PackageInfo> getInstalledPackagesAsUser(@PackageInfoFlags int flags,
+    public abstract List<PackageInfo> getInstalledPackagesAsUser(@PackageInfoFlagsBits int flags,
                                                                  @UserIdInt int userId);
     /**
      * Check whether a particular package has been granted a particular
@@ -3284,7 +3285,7 @@ public abstract class PackageManager {
      *         applications with data directory i.e. applications which had been
      *         deleted with {@code DONT_DELETE_DATA} flag set).
      */
-    public abstract List<ApplicationInfo> getInstalledApplications(@ApplicationInfoFlags int flags);
+    public abstract List<ApplicationInfo> getInstalledApplications(@ApplicationInfoFlagsBits int flags);
     /**
      * Return a List of all application packages that are installed on the
      * device, for a specific user. If flag GET_UNINSTALLED_PACKAGES has been
@@ -3306,7 +3307,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract List<ApplicationInfo> getInstalledApplicationsAsUser(
-            @ApplicationInfoFlags int flags, @UserIdInt int userId);
+            @ApplicationInfoFlagsBits int flags, @UserIdInt int userId);
     /**
      * Gets the instant applications the user recently used.
      *
@@ -3536,7 +3537,7 @@ public abstract class PackageManager {
      *         found and there is no default set, returns a ResolveInfo object
      *         containing something else, such as the activity resolver.
      */
-    public abstract ResolveInfo resolveActivity(Intent intent, @ResolveInfoFlags int flags);
+    public abstract ResolveInfo resolveActivity(Intent intent, @ResolveInfoFlagsBits int flags);
     /**
      * Determine the best action to perform for a given Intent for a given user.
      * This is how {@link Intent#resolveActivity} finds an activity if a class
@@ -3565,7 +3566,7 @@ public abstract class PackageManager {
      *         containing something else, such as the activity resolver.
      * @hide
      */
-    public abstract ResolveInfo resolveActivityAsUser(Intent intent, @ResolveInfoFlags int flags,
+    public abstract ResolveInfo resolveActivityAsUser(Intent intent, @ResolveInfoFlagsBits int flags,
                                                       @UserIdInt int userId);
     /**
      * Retrieve all activities that can be performed for the given intent.
@@ -3583,7 +3584,7 @@ public abstract class PackageManager {
      *         empty list is returned.
      */
     public abstract List<ResolveInfo> queryIntentActivities(Intent intent,
-                                                            @ResolveInfoFlags int flags);
+                                                            @ResolveInfoFlagsBits int flags);
     /**
      * Retrieve all activities that can be performed for the given intent, for a
      * specific user.
@@ -3602,7 +3603,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract List<ResolveInfo> queryIntentActivitiesAsUser(Intent intent,
-                                                                  @ResolveInfoFlags int flags, @UserIdInt int userId);
+                                                                  @ResolveInfoFlagsBits int flags, @UserIdInt int userId);
     /**
      * Retrieve a set of activities that should be presented to the user as
      * similar options. This is like {@link #queryIntentActivities}, except it
@@ -3629,7 +3630,7 @@ public abstract class PackageManager {
      *         no matching activities, an empty list is returned.
      */
     public abstract List<ResolveInfo> queryIntentActivityOptions(@Nullable ComponentName caller,
-                                                                 @Nullable Intent[] specifics, Intent intent, @ResolveInfoFlags int flags);
+                                                                 @Nullable Intent[] specifics, Intent intent, @ResolveInfoFlagsBits int flags);
     /**
      * Retrieve all receivers that can handle a broadcast of the given intent.
      *
@@ -3640,7 +3641,7 @@ public abstract class PackageManager {
      *         no matching receivers, an empty list or null is returned.
      */
     public abstract List<ResolveInfo> queryBroadcastReceivers(Intent intent,
-                                                              @ResolveInfoFlags int flags);
+                                                              @ResolveInfoFlagsBits int flags);
     /**
      * Retrieve all receivers that can handle a broadcast of the given intent,
      * for a specific user.
@@ -3655,18 +3656,18 @@ public abstract class PackageManager {
      */
     @SystemApi
     public List<ResolveInfo> queryBroadcastReceiversAsUser(Intent intent,
-                                                           @ResolveInfoFlags int flags, UserHandle userHandle) {
+                                                           @ResolveInfoFlagsBits int flags, UserHandle userHandle) {
         return queryBroadcastReceiversAsUser(intent, flags, userHandle.getIdentifier());
     }
     /**
      * @hide
      */
     public abstract List<ResolveInfo> queryBroadcastReceiversAsUser(Intent intent,
-                                                                    @ResolveInfoFlags int flags, @UserIdInt int userId);
+                                                                    @ResolveInfoFlagsBits int flags, @UserIdInt int userId);
     /** {@hide} */
     @Deprecated
     public List<ResolveInfo> queryBroadcastReceivers(Intent intent,
-                                                     @ResolveInfoFlags int flags, @UserIdInt int userId) {
+                                                     @ResolveInfoFlagsBits int flags, @UserIdInt int userId) {
         throw new NotImplementedError();
     }
     /**
@@ -3679,7 +3680,7 @@ public abstract class PackageManager {
      *         that was determined to be the best action. Returns null if no
      *         matching service was found.
      */
-    public abstract ResolveInfo resolveService(Intent intent, @ResolveInfoFlags int flags);
+    public abstract ResolveInfo resolveService(Intent intent, @ResolveInfoFlagsBits int flags);
     /**
      * Retrieve all services that can match the given intent.
      *
@@ -3692,7 +3693,7 @@ public abstract class PackageManager {
      *         empty list or null is returned.
      */
     public abstract List<ResolveInfo> queryIntentServices(Intent intent,
-                                                          @ResolveInfoFlags int flags);
+                                                          @ResolveInfoFlagsBits int flags);
     /**
      * Retrieve all services that can match the given intent for a given user.
      *
@@ -3707,7 +3708,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract List<ResolveInfo> queryIntentServicesAsUser(Intent intent,
-                                                                @ResolveInfoFlags int flags, @UserIdInt int userId);
+                                                                @ResolveInfoFlagsBits int flags, @UserIdInt int userId);
     /**
      * Retrieve all providers that can match the given intent.
      *
@@ -3721,7 +3722,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract List<ResolveInfo> queryIntentContentProvidersAsUser(
-            Intent intent, @ResolveInfoFlags int flags, @UserIdInt int userId);
+            Intent intent, @ResolveInfoFlagsBits int flags, @UserIdInt int userId);
     /**
      * Retrieve all providers that can match the given intent.
      *
@@ -3733,7 +3734,7 @@ public abstract class PackageManager {
      *         no matching services, an empty list or null is returned.
      */
     public abstract List<ResolveInfo> queryIntentContentProviders(Intent intent,
-                                                                  @ResolveInfoFlags int flags);
+                                                                  @ResolveInfoFlagsBits int flags);
     /**
      * Find a single content provider by its base path name.
      *
@@ -3743,7 +3744,7 @@ public abstract class PackageManager {
      *         provider. If a provider was not found, returns null.
      */
     public abstract ProviderInfo resolveContentProvider(String name,
-                                                        @ComponentInfoFlags int flags);
+                                                        @ComponentInfoFlagsBits int flags);
     /**
      * Find a single content provider by its base path name.
      *
@@ -3755,7 +3756,7 @@ public abstract class PackageManager {
      * @hide
      */
     public abstract ProviderInfo resolveContentProviderAsUser(String name,
-                                                              @ComponentInfoFlags int flags, @UserIdInt int userId);
+                                                              @ComponentInfoFlagsBits int flags, @UserIdInt int userId);
     /**
      * Retrieve content provider information.
      * <p>
@@ -3774,7 +3775,7 @@ public abstract class PackageManager {
      *         <em>If there are no matching providers, null is returned.</em>
      */
     public abstract List<ProviderInfo> queryContentProviders(
-            String processName, int uid, @ComponentInfoFlags int flags);
+            String processName, int uid, @ComponentInfoFlagsBits int flags);
     /**
      * Same as {@link #queryContentProviders}, except when {@code metaDataKey} is not null,
      * it only returns providers which have metadata with the {@code metaDataKey} key.
@@ -3791,7 +3792,7 @@ public abstract class PackageManager {
      * @hide
      */
     public List<ProviderInfo> queryContentProviders(
-            String processName, int uid, @ComponentInfoFlags int flags, String metaDataKey) {
+            String processName, int uid, @ComponentInfoFlagsBits int flags, String metaDataKey) {
         // Provide the default implementation for mocks.
         return queryContentProviders(processName, uid, flags);
     }
@@ -4225,7 +4226,7 @@ public abstract class PackageManager {
      * @return A PackageInfo object containing information about the package
      *         archive. If the package could not be parsed, returns null.
      */
-    public PackageInfo getPackageArchiveInfo(String archiveFilePath, @PackageInfoFlags int flags) {
+    public PackageInfo getPackageArchiveInfo(String archiveFilePath, @PackageInfoFlagsBits int flags) {
         //TODO
         throw new NotImplementedError();
         /*
@@ -4690,7 +4691,7 @@ public abstract class PackageManager {
      * @return A List of PackageInfo objects, one for each preferred
      *         application, in order of preference.
      */
-    public abstract List<PackageInfo> getPreferredPackages(@PackageInfoFlags int flags);
+    public abstract List<PackageInfo> getPreferredPackages(@PackageInfoFlagsBits int flags);
     /**
      * @deprecated This is a protected API that should not have been available
      * to third party applications.  It is the platform's responsibility for
@@ -5315,4 +5316,56 @@ public abstract class PackageManager {
     @SystemApi
     public abstract void registerDexModule(String dexModulePath,
                                            @Nullable DexModuleRegisterCallback callback);
+
+    // --- API 33 flag objects (desktop: thin wrappers over the int flags) ---
+
+    public static class Flags {
+        private final long value;
+        protected Flags(long value) { this.value = value; }
+        public long getValue() { return value; }
+    }
+
+    public static final class PackageInfoFlags extends Flags {
+        private PackageInfoFlags(long value) { super(value); }
+        public static PackageInfoFlags of(long value) { return new PackageInfoFlags(value); }
+    }
+
+    public static final class ApplicationInfoFlags extends Flags {
+        private ApplicationInfoFlags(long value) { super(value); }
+        public static ApplicationInfoFlags of(long value) { return new ApplicationInfoFlags(value); }
+    }
+
+    public static final class ComponentInfoFlags extends Flags {
+        private ComponentInfoFlags(long value) { super(value); }
+        public static ComponentInfoFlags of(long value) { return new ComponentInfoFlags(value); }
+    }
+
+    public static final class ResolveInfoFlags extends Flags {
+        private ResolveInfoFlags(long value) { super(value); }
+        public static ResolveInfoFlags of(long value) { return new ResolveInfoFlags(value); }
+    }
+
+    public PackageInfo getPackageInfo(String packageName, PackageInfoFlags flags) throws NameNotFoundException {
+        return getPackageInfo(packageName, (int) flags.getValue());
+    }
+
+    public List<PackageInfo> getInstalledPackages(PackageInfoFlags flags) {
+        return getInstalledPackages((int) flags.getValue());
+    }
+
+    public ApplicationInfo getApplicationInfo(String packageName, ApplicationInfoFlags flags) throws NameNotFoundException {
+        return getApplicationInfo(packageName, (int) flags.getValue());
+    }
+
+    public ResolveInfo resolveActivity(Intent intent, ResolveInfoFlags flags) {
+        return resolveActivity(intent, (int) flags.getValue());
+    }
+
+    public List<ResolveInfo> queryIntentActivities(Intent intent, ResolveInfoFlags flags) {
+        return queryIntentActivities(intent, (int) flags.getValue());
+    }
+
+    public PackageInfo getPackageArchiveInfo(String archiveFilePath, PackageInfoFlags flags) {
+        return getPackageArchiveInfo(archiveFilePath, (int) flags.getValue());
+    }
 }

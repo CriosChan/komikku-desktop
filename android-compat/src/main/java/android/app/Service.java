@@ -668,7 +668,11 @@ public abstract class Service extends ContextWrapper implements ComponentCallbac
      * @see #stopForeground(boolean)
      */
     public final void startForeground(int id, Notification notification) {
-        throw new NotImplementedError("TODO");
+        // Desktop: a service is just running code, there's no "foreground" state to enter.
+    }
+
+    public final void startForeground(int id, Notification notification, int foregroundServiceType) {
+        startForeground(id, notification);
     }
     
     /**

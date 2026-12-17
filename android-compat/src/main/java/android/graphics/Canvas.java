@@ -193,6 +193,37 @@ public final class Canvas {
         }
     }
 
+    public void drawCircle(float cx, float cy, float radius, @NonNull Paint paint) {
+        drawShape(new Ellipse2D.Float(cx - radius, cy - radius, radius * 2, radius * 2), paint);
+    }
+
+    public void drawOval(float left, float top, float right, float bottom, @NonNull Paint paint) {
+        drawShape(new Ellipse2D.Float(left, top, right - left, bottom - top), paint);
+    }
+
+    public void drawRect(float left, float top, float right, float bottom, @NonNull Paint paint) {
+        drawShape(new java.awt.geom.Rectangle2D.Float(left, top, right - left, bottom - top), paint);
+    }
+
+    public void drawRect(@NonNull Rect r, @NonNull Paint paint) {
+        drawRect(r.left, r.top, r.right, r.bottom, paint);
+    }
+
+    public void drawRect(@NonNull RectF r, @NonNull Paint paint) {
+        drawRect(r.left, r.top, r.right, r.bottom, paint);
+    }
+
+    public void drawLine(float startX, float startY, float stopX, float stopY, @NonNull Paint paint) {
+        applyPaint(paint);
+        canvas.draw(new java.awt.geom.Line2D.Float(startX, startY, stopX, stopY));
+    }
+
+    private void drawShape(Shape shape, Paint paint) {
+        applyPaint(paint);
+        if (paint.getStyle() == Paint.Style.FILL || paint.getStyle() == Paint.Style.FILL_AND_STROKE) canvas.fill(shape);
+        if (paint.getStyle() != Paint.Style.FILL) canvas.draw(shape);
+    }
+
     private void applyPaint(Paint paint) {
         canvas.setFont(paint.getTypeface().getFont());
         java.awt.Color color = Color.valueOf(paint.getColorLong()).toJavaColor();

@@ -5525,6 +5525,21 @@ public class Intent implements Parcelable, Cloneable {
     public Serializable getSerializableExtra(String name) {
         return mExtras == null ? null : mExtras.getSerializable(name);
     }
+
+    /** API 33 typed getters. */
+    public <T extends Serializable> T getSerializableExtra(String name, Class<T> clazz) {
+        return clazz.cast(getSerializableExtra(name));
+    }
+
+    public <T> T getParcelableExtra(String name, Class<T> clazz) {
+        return clazz.cast(getParcelableExtra(name));
+    }
+
+    public <T> java.util.ArrayList<T> getParcelableArrayListExtra(String name, Class<? extends T> clazz) {
+        @SuppressWarnings("unchecked")
+        java.util.ArrayList<T> list = (java.util.ArrayList<T>) (java.util.ArrayList<?>) getParcelableArrayListExtra(name);
+        return list;
+    }
     /**
      * Retrieve extended data from the intent.
      *
