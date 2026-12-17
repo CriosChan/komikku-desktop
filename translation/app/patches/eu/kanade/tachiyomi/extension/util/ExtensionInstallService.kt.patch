@@ -1,0 +1,18 @@
+--- a/eu/kanade/tachiyomi/extension/util/ExtensionInstallService.kt
++++ b/eu/kanade/tachiyomi/extension/util/ExtensionInstallService.kt
+@@ -14,7 +14,6 @@
+ import eu.kanade.tachiyomi.data.notification.Notifications
+ import eu.kanade.tachiyomi.extension.installer.Installer
+ import eu.kanade.tachiyomi.extension.installer.PackageInstallerInstaller
+-import eu.kanade.tachiyomi.extension.installer.ShizukuInstaller
+ import eu.kanade.tachiyomi.extension.util.ExtensionInstaller.Companion.EXTRA_DOWNLOAD_ID
+ import eu.kanade.tachiyomi.util.system.getSerializableExtraCompat
+ import eu.kanade.tachiyomi.util.system.notificationBuilder
+@@ -67,7 +66,6 @@
+         if (installer == null) {
+             installer = when (installerUsed) {
+                 BasePreferences.ExtensionInstaller.PACKAGEINSTALLER -> PackageInstallerInstaller(this)
+-                BasePreferences.ExtensionInstaller.SHIZUKU -> ShizukuInstaller(this)
+                 else -> {
+                     xLogE("Not implemented for installer $installerUsed")
+                     stopSelf()

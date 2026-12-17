@@ -33,3 +33,11 @@ fun ClipData.toClipEntry(): ClipEntry {
     val text = (0 until itemCount).joinToString("\n") { getItemAt(it).text?.toString().orEmpty() }
     return ClipEntry(StringSelection(text))
 }
+
+/**
+ * The Android View hosting the composition: on the desktop an android-compat View standing for the window
+ * (keepScreenOn, no insets/parent), provided by the shell.
+ */
+val LocalView = staticCompositionLocalOf<android.view.View> {
+    error("LocalView not provided: the desktop shell provides one per window")
+}

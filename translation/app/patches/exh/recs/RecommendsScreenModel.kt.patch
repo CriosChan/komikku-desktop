@@ -1,0 +1,10 @@
+--- a/exh/recs/RecommendsScreenModel.kt
++++ b/exh/recs/RecommendsScreenModel.kt
+@@ -4,6 +4,7 @@
+ import androidx.compose.runtime.Immutable
+ import androidx.compose.runtime.produceState
+ import cafe.adriel.voyager.core.model.StateScreenModel
++import dev.icerock.moko.resources.resourceId
+ import eu.kanade.presentation.util.ioCoroutineScope
+ import exh.recs.sources.RECOMMENDS_SOURCE
+ import exh.recs.sources.RecommendationPagingSource

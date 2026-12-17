@@ -1,0 +1,28 @@
+--- a/eu/kanade/presentation/more/settings/screen/about/OpenSourceLicensesScreen.kt
++++ b/eu/kanade/presentation/more/settings/screen/about/OpenSourceLicensesScreen.kt
+@@ -6,12 +6,11 @@
+ import androidx.compose.ui.Modifier
+ import cafe.adriel.voyager.navigator.LocalNavigator
+ import cafe.adriel.voyager.navigator.currentOrThrow
+-import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
++import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
+ import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
+ import com.mikepenz.aboutlibraries.ui.compose.util.htmlReadyLicenseContent
+ import eu.kanade.presentation.components.AppBar
+ import eu.kanade.presentation.util.Screen
+-import eu.kanade.tachiyomi.R
+ import tachiyomi.i18n.MR
+ import tachiyomi.presentation.core.components.material.Scaffold
+ import tachiyomi.presentation.core.i18n.stringResource
+@@ -30,7 +29,10 @@
+                 )
+             },
+         ) { contentPadding ->
+-            val libraries by produceLibraries(R.raw.aboutlibraries)
++            // Desktop: the AboutLibraries plugin's JSON is a plain classpath resource.
++            val libraries by produceLibraries {
++                javaClass.getResourceAsStream("/aboutlibraries.json")?.use { it.readBytes().decodeToString() } ?: "{}"
++            }
+             LibrariesContainer(
+                 libraries = libraries,
+                 modifier = Modifier

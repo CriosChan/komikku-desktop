@@ -1,0 +1,10 @@
+--- a/exh/recs/components/RecommendsScreen.kt
++++ b/exh/recs/components/RecommendsScreen.kt
+@@ -5,6 +5,7 @@
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.State
+ import androidx.compose.ui.platform.LocalContext
++import dev.icerock.moko.resources.resourceId
+ import eu.kanade.presentation.browse.components.GlobalSearchCardRow
+ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
+ import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem

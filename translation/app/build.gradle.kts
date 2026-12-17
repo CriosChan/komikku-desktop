@@ -1,3 +1,5 @@
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+
 // Komikku's app module on the desktop: the same screens, ScreenModels, DI and services, compiled for the JVM.
 // Android entry points (Activities, Application, workers…) are replaced by translation/app/override.
 plugins {
@@ -17,6 +19,7 @@ kotlin {
             "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
             "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+            "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
             "-opt-in=androidx.compose.material.ExperimentalMaterialApi",
             "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
             "-opt-in=coil3.annotation.ExperimentalCoilApi",
@@ -28,12 +31,58 @@ kotlin {
     }
 }
 
+komikkuModule {
+    exclude(
+        // Shizuku (privileged Android installer) doesn't exist on the desktop
+        "eu/kanade/tachiyomi/extension/installer/ShizukuInstaller.kt",
+        "mihon/app/shizuku",
+    )
+}
+
 // --- Android build outputs the sources expect: R (app resources + flagkit + moko strings) and BuildConfig ---
 val generatedJava = layout.buildDirectory.dir("generated/android/java")
 val generatedRes = layout.buildDirectory.dir("generated/android/resources")
+// res/xml/locales_config.xml, like Komikku's GenerateLocalesConfigTask: one locale per non-empty i18n folder.
+val generateLocalesConfig by tasks.registering {
+    val localeFiles = fileTree(rootDir.resolve("komikku/i18n/src/commonMain/moko-resources")) { include("*/strings.xml") }
+    val output = layout.buildDirectory.dir("generated/android/locales")
+    inputs.files(localeFiles)
+    outputs.dir(output)
+    doLast {
+        val empty = "<resources>\\s*</resources>|<resources\\s*/>".toRegex()
+        val locales = localeFiles.files.filterNot { it.readText().contains(empty) }
+            .map { it.parentFile.name.replace("base", "en").replace("-r", "-").replace("+", "-") }
+            .distinct().sorted()
+        output.get().file("xml/locales_config.xml").asFile.apply {
+            parentFile.mkdirs()
+            writeText(
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                    "<locale-config xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
+                    locales.joinToString("") { "    <locale android:name=\"$it\"/>\n" } +
+                    "</locale-config>\n",
+            )
+        }
+    }
+}
+
 val generateAppR by tasks.registering(GenerateAndroidR::class) {
     // Android merges the resources of the libraries into the app's R: flagkit's flags, moko's strings.
-    resDirs.from(file("src/main/res"), rootDir.resolve("komikku/flagkit/src/main/res"))
+    resDirs.from(
+        file("src/main/res"),
+        rootDir.resolve("komikku/presentation-core/src/main/res"),
+        rootDir.resolve("komikku/flagkit/src/main/res"),
+        generateLocalesConfig,
+    )
+    // The Android libraries' own resources (appcompat, material…): their R.txt
+    aars.from(
+        configurations.runtimeClasspath.map { classpath ->
+            classpath.incoming.artifactView {
+                attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, "aar")
+                lenient(true)
+            }.files
+        },
+    )
+    aliasPackages.set(listOf("eu.kanade.tachiyomi.source", "tachiyomi.presentation.core"))
     valuesDirs.from(
         listOf("i18n", "i18n-sy", "i18n-kmk").map { rootDir.resolve("komikku/$it/src/commonMain/moko-resources/base") },
     )
@@ -172,6 +221,8 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.19.1")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("androidx.cardview:cardview:1.0.0")
+    implementation("androidx.concurrent:concurrent-futures-ktx:1.3.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:${libs.versions.coroutines.get()}")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     implementation("io.github.kevinnzou:compose-webview:0.33.6")

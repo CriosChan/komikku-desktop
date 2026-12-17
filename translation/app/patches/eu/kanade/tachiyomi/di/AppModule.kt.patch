@@ -1,0 +1,34 @@
+--- a/eu/kanade/tachiyomi/di/AppModule.kt
++++ b/eu/kanade/tachiyomi/di/AppModule.kt
+@@ -12,7 +12,6 @@
+ import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDatabaseType
+ import com.eygraber.sqldelight.androidx.driver.AndroidxSqliteDriver
+ import com.eygraber.sqldelight.androidx.driver.DefaultAndroidxSqliteConnectionFactory
+-import com.eygraber.sqldelight.androidx.driver.FileProvider
+ import eu.kanade.domain.track.store.DelayedTrackingStore
+ import eu.kanade.tachiyomi.core.security.SecurityPreferences
+ import eu.kanade.tachiyomi.data.BackupRestoreStatus
+@@ -80,7 +79,8 @@
+ 
+         addSingletonFactory<SqlDriver> {
+             // SY -->
+-            val encryptDatabase = securityPreferences.encryptDatabase.get()
++            // Desktop: SQLCipher is an Android native library, the database isn't encrypted.
++            val encryptDatabase = false
+             if (encryptDatabase) {
+                 System.loadLibrary("sqlcipher")
+             }
+@@ -107,10 +107,9 @@
+                             }
+                         }
+                     },
+-                    databaseType = AndroidxSqliteDatabaseType.FileProvider(
+-                        app,
+-                        if (encryptDatabase) CbzCrypto.DATABASE_NAME else "tachiyomi.db",
+-                    ),
++                    databaseType = AndroidxSqliteDatabaseType.FileProvider {
++                        app.getDatabasePath(if (encryptDatabase) CbzCrypto.DATABASE_NAME else "tachiyomi.db").absolutePath
++                    },
+                     // KMK <--
+                     schema = Database.Schema,
+                     configuration = AndroidxSqliteConfiguration(

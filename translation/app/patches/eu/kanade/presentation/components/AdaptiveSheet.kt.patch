@@ -1,0 +1,8 @@
+--- a/eu/kanade/presentation/components/AdaptiveSheet.kt
++++ b/eu/kanade/presentation/components/AdaptiveSheet.kt
+@@ -85,5 +85,4 @@
+ 
+ private val dialogProperties = DialogProperties(
+     usePlatformDefaultWidth = false,
+-    decorFitsSystemWindows = true,
+ )

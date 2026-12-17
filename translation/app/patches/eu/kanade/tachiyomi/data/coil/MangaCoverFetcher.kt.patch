@@ -1,0 +1,13 @@
+--- a/eu/kanade/tachiyomi/data/coil/MangaCoverFetcher.kt
++++ b/eu/kanade/tachiyomi/data/coil/MangaCoverFetcher.kt
+@@ -122,7 +122,9 @@
+         // KMK -->
+         setRatioAndColorsInScope(mangaCover = mangaCover)
+         // KMK <--
+-        val source = UniFile.fromUri(options.context, uri.toUri())!!
++        // Desktop: Coil's context is an Android Context only when the request was built with one.
++        val androidContext = options.context as? android.content.Context ?: Injekt.get<android.app.Application>()
++        val source = UniFile.fromUri(androidContext, uri.toUri())!!
+             .openInputStream()
+             .source()
+             .buffer()
