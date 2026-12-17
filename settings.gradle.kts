@@ -26,13 +26,14 @@ rootProject.name = "KomikkuDesktop"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":android-compat")
+include(":compose-compat")
 include(":core")
 include(":app")
 
 // ---- Translation layer: Komikku's own modules (submodule komikku/), built for the JVM.
 // Each project's directory is the module inside the submodule (sources used as is); its build script and the
 // desktop replacements of Android-only files live in translation/<module>/.
-val komikkuModules = listOf("i18n", "i18n-sy", "i18n-kmk", "core/common", "source-api", "domain", "data")
+val komikkuModules = listOf("i18n", "i18n-sy", "i18n-kmk", "core/common", "source-api", "domain", "data", "presentation-core")
 komikkuModules.forEach { module ->
     val path = ":komikku-" + module.replace('/', '-')
     include(path)
