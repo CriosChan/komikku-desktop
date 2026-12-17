@@ -81,6 +81,18 @@ public class Build {
         public static final int M = 23;
         public static final int N = 24;
         public static final int O = 25;
+        // Newer codes used by Komikku (SDK_INT stays 0: the legacy code paths are taken on the desktop).
+        public static final int N_MR1 = 25;
+        public static final int O_MR1 = 27;
+        public static final int P = 28;
+        public static final int Q = 29;
+        public static final int R = 30;
+        public static final int S = 31;
+        public static final int S_V2 = 32;
+        public static final int TIRAMISU = 33;
+        public static final int UPSIDE_DOWN_CAKE = 34;
+        public static final int VANILLA_ICE_CREAM = 35;
+        public static final int BAKLAVA = 36;
     }
 
     public static class VERSION {

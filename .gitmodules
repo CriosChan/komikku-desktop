@@ -1,0 +1,3 @@
+[submodule "komikku"]
+	path = komikku
+	url = https://github.com/komikku-app/komikku

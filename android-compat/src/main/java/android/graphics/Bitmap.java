@@ -211,6 +211,31 @@ public final class Bitmap {
         return new Bitmap(newImage);
     }
 
+    public static Bitmap createBitmap(@NonNull Bitmap source, int x, int y, int width, int height,
+                                      @Nullable Matrix m, boolean filter) {
+        Bitmap cropped = createBitmap(source, x, y, width, height);
+        if (m == null || m.isIdentity()) return cropped;
+
+        java.awt.geom.AffineTransform t = m.getTransform();
+        java.awt.geom.Rectangle2D bounds = t.createTransformedShape(
+                new java.awt.Rectangle(0, 0, width, height)).getBounds2D();
+        int newWidth = Math.max(1, (int) Math.round(bounds.getWidth()));
+        int newHeight = Math.max(1, (int) Math.round(bounds.getHeight()));
+
+        // Like Android: the result is translated so that the transformed bitmap starts at (0, 0).
+        java.awt.geom.AffineTransform placed = java.awt.geom.AffineTransform.getTranslateInstance(-bounds.getX(), -bounds.getY());
+        placed.concatenate(t);
+
+        BufferedImage out = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        if (filter) {
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        }
+        g.drawImage(cropped.image, placed, null);
+        g.dispose();
+        return new Bitmap(out);
+    }
+
     public static Bitmap createBitmap(int[] colors, int width, int height, Config config) {
         checkWidthHeight(width, height);
 
