@@ -19,3 +19,6 @@ android.audio.policy.configuration.V7_0.AudioUsage
 android.app.Flags
 android.app.FeatureFlags
 android.app.FeatureFlagsImpl
+android.graphics.RectF
+android.graphics.PointF
+android.graphics.Point
