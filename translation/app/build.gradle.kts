@@ -36,6 +36,17 @@ komikkuModule {
         // Shizuku (privileged Android installer) doesn't exist on the desktop
         "eu/kanade/tachiyomi/extension/installer/ShizukuInstaller.kt",
         "mihon/app/shizuku",
+        // RecyclerView parts of the merged-entry dialog (replaced by a Compose dialog, see override/)
+        "eu/kanade/tachiyomi/ui/manga/merged/EditMergedMangaAdapter.kt",
+        "eu/kanade/tachiyomi/ui/manga/merged/EditMergedMangaHolder.kt",
+        "eu/kanade/tachiyomi/ui/manga/merged/EditMergedMangaItem.kt",
+        "eu/kanade/tachiyomi/ui/manga/merged/EditMergedSettingsHeaderAdapter.kt",
+        // RecyclerView parts of the download queue (replaced by DownloadQueueList, see override/)
+        "eu/kanade/tachiyomi/ui/download/DownloadAdapter.kt",
+        "eu/kanade/tachiyomi/ui/download/DownloadHeaderHolder.kt",
+        "eu/kanade/tachiyomi/ui/download/DownloadHeaderItem.kt",
+        "eu/kanade/tachiyomi/ui/download/DownloadHolder.kt",
+        "eu/kanade/tachiyomi/ui/download/DownloadItem.kt",
     )
 }
 

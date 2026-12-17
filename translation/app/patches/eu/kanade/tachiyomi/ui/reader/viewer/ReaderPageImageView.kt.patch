@@ -1,0 +1,19 @@
+--- a/eu/kanade/tachiyomi/ui/reader/viewer/ReaderPageImageView.kt
++++ b/eu/kanade/tachiyomi/ui/reader/viewer/ReaderPageImageView.kt
+@@ -26,6 +26,7 @@
+ import coil3.request.ImageRequest
+ import coil3.request.allowHardware
+ import coil3.request.crossfade
++import coil3.toAndroidBitmap
+ import coil3.size.Precision
+ import coil3.size.ViewSizeResolver
+ import com.davemorrissey.labs.subscaleview.ImageSource
+@@ -359,7 +360,7 @@
+                     .target(
+                         onSuccess = { result ->
+                             val image = result as BitmapImage
+-                            setImage(ImageSource.bitmap(image.bitmap))
++                            setImage(ImageSource.bitmap(image.toAndroidBitmap()))
+                             isVisible = true
+                         },
+                     )

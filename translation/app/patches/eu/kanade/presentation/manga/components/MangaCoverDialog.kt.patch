@@ -1,0 +1,54 @@
+--- a/eu/kanade/presentation/manga/components/MangaCoverDialog.kt
++++ b/eu/kanade/presentation/manga/components/MangaCoverDialog.kt
+@@ -78,7 +78,6 @@
+         onDismissRequest = onDismissRequest,
+         properties = DialogProperties(
+             usePlatformDefaultWidth = false,
+-            decorFitsSystemWindows = false, // Doesn't work https://issuetracker.google.com/issues/246909281
+         ),
+     ) {
+         Scaffold(
+@@ -194,38 +193,11 @@
+                     .fillMaxSize()
+                     .clickableNoIndication(onClick = onDismissRequest),
+             ) {
+-                AndroidView(
+-                    factory = {
+-                        ReaderPageImageView(it).apply {
+-                            onViewClicked = onDismissRequest
+-                            clipToPadding = false
+-                            clipChildren = false
+-                        }
+-                    },
+-                    update = { view ->
+-                        val request = ImageRequest.Builder(view.context)
+-                            .data(manga)
+-                            .size(Size.ORIGINAL)
+-                            .memoryCachePolicy(CachePolicy.DISABLED)
+-                            .target { image ->
+-                                val drawable = image.asDrawable(view.context.resources)
+-                                // Copy bitmap in case it came from memory cache
+-                                // Because SSIV needs to thoroughly read the image
+-                                // KMK -->
+-                                val src = (drawable as? BitmapDrawable)?.bitmap
+-                                val config = src?.config?.takeIf { it != Bitmap.Config.HARDWARE } ?: Bitmap.Config.ARGB_8888
+-                                // KMK <--
+-                                val copy = src?.copy(config, false)
+-                                    ?.toDrawable(view.context.resources)
+-                                    ?: drawable
+-                                view.setImage(copy, ReaderPageImageView.Config(zoomDuration = 500))
+-                            }
+-                            .build()
+-                        view.context.imageLoader.enqueue(request)
+-
+-                        view.updatePadding(top = statusBarPaddingPx, bottom = bottomPaddingPx)
+-                    },
+-                    modifier = Modifier.fillMaxSize(),
++                // Desktop: Compose zoomable image instead of ReaderPageImageView (SSIV)
++                eu.kanade.presentation.components.ZoomableImage(
++                    data = manga,
++                    onClick = onDismissRequest,
++                    modifier = Modifier.padding(contentPadding),
+                 )
+             }
+         }

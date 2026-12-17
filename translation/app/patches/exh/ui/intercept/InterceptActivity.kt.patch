@@ -1,0 +1,10 @@
+--- a/exh/ui/intercept/InterceptActivity.kt
++++ b/exh/ui/intercept/InterceptActivity.kt
+@@ -19,6 +19,7 @@
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.lifecycleScope
+ import com.google.android.material.dialog.MaterialAlertDialogBuilder
++import dev.icerock.moko.resources.getString
+ import eu.kanade.presentation.components.AppBar
+ import eu.kanade.tachiyomi.R
+ import eu.kanade.tachiyomi.source.online.UrlImportableSource
