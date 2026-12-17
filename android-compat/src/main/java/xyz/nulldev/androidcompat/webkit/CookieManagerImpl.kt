@@ -9,7 +9,7 @@ import java.net.URI
 
 @Suppress("DEPRECATION")
 class CookieManagerImpl : CookieManager() {
-    private val cookieHandler = CookieHandler.getDefault() as java.net.CookieManager
+    private val cookieHandler: java.net.CookieManager = defaultCookieHandler()
     private var acceptCookie = true
     private var acceptThirdPartyCookies = true
     private var allowFileSchemeCookies = false
@@ -93,4 +93,16 @@ class CookieManagerImpl : CookieManager() {
     override fun setAcceptFileSchemeCookiesImpl(accept: Boolean) {
         allowFileSchemeCookies = acceptCookie
     }
+}
+
+/**
+ * The JVM-wide cookie handler: a persistent store (shared preferences "cookie_store"), installed on first use
+ * unless the app installed its own.
+ */
+@Synchronized
+fun defaultCookieHandler(): java.net.CookieManager {
+    (CookieHandler.getDefault() as? java.net.CookieManager)?.let { return it }
+    val context = org.koin.mp.KoinPlatformTools.defaultContext().get().get<android.app.Application>()
+    return java.net.CookieManager(PersistentCookieStore(context), java.net.CookiePolicy.ACCEPT_ALL)
+        .also(CookieHandler::setDefault)
 }
