@@ -62,6 +62,13 @@ class KomikkuModulePlugin : Plugin<Project> {
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
             kotlin.jvmToolchain(jdk)
             kotlin.sourceSets.getByName("main").kotlin.translate("src/main/java", "src/main/kotlin")
+            // Kotlin also compiles the .kt files of the Java source set (src/main/java): filter those too.
+            project.extensions.getByType(org.gradle.api.plugins.JavaPluginExtension::class.java)
+                .sourceSets.getByName("main").java.exclude { element ->
+                    val path = element.relativePath.pathString
+                    !element.file.startsWith(overrideDir) &&
+                        (path in overridden || ext.excluded.any { path == it || path.startsWith("$it/") })
+                }
         }
         project.plugins.withId("org.jetbrains.kotlin.multiplatform") {
             val kmp = project.extensions.getByType(KotlinMultiplatformExtension::class.java)

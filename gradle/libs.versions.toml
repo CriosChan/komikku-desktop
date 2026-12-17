@@ -9,7 +9,7 @@ jvmTarget = "21"
 packagingJdk = "25"
 okhttp = "5.5.1" # Major version is locked by Tachiyomi extensions
 dex2jar = "2.4.39"
-sqldelight = "2.4.1"
+sqldelight = "2.3.2"
 koin = "4.2.2"
 coil = "3.6.3"
 twelvemonkeys = "3.15.3"
@@ -18,6 +18,9 @@ moko = "0.26.4"
 jcef = "144.0.15-g72717cf-chromium-144.0.7559.172-api-1.21-262-b37"
 
 [libraries]
+# Translation layer (same artifacts as komikku/gradle/libs.versions.toml)
+komikku-injekt = "com.github.mihonapp:injekt:91edab2317"
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 moko-resources = { module = "dev.icerock.moko:resources", version.ref = "moko" }
 lwjgl-core = { module = "org.lwjgl:lwjgl", version.ref = "lwjgl" }
 lwjgl-sdl = { module = "org.lwjgl:lwjgl-sdl", version.ref = "lwjgl" }
