@@ -224,7 +224,12 @@ public abstract class SQLiteProgram extends SQLiteClosable {
     ScrollableResultSet getResultSet() {
         if(resultSet == null) {
             try {
-                resultSet = new ScrollableResultSet(getPreparedStatement().getResultSet());
+                java.sql.ResultSet rs = getPreparedStatement().getResultSet();
+                if (rs == null) {
+                    // Statement without rows (PRAGMA x = y, DDL… run through a cursor, as Room does): empty cursor
+                    rs = getPreparedStatement().getConnection().createStatement().executeQuery("SELECT NULL WHERE 0");
+                }
+                resultSet = new ScrollableResultSet(rs);
             } catch (SQLException e) {
                 throw new SQLiteException("Failed to get result set!", e);
             }

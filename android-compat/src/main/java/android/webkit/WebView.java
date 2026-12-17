@@ -1354,7 +1354,8 @@ public class WebView extends AbsoluteLayout
 
     @Nullable
     public static PackageInfo getCurrentWebViewPackage() {
-        throw new RuntimeException("Stub!");
+        // Desktop: the WebView is the embedded Chromium (JCEF), not an installed package
+        return null;
     }
 
     public void onActivityResult(int requestCode, int resultCode, Intent data) {

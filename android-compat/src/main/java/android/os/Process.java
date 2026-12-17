@@ -451,21 +451,22 @@ public class Process {
      * {@link #killProcess} and {@link #sendSignal}.
      */
     public static final int myPid() {
-        return Os.getpid();
+        // Desktop: the JVM's pid (android.system.Os needs Android's native libcore)
+        return (int) ProcessHandle.current().pid();
     }
     /**
      * Returns the identifier of this process' parent.
      * @hide
      */
     public static final int myPpid() {
-        return Os.getppid();
+        return (int) ProcessHandle.current().parent().map(ProcessHandle::pid).orElse(0L).longValue();
     }
     /**
      * Returns the identifier of the calling thread, which be used with
      * {@link #setThreadPriority(int, int)}.
      */
     public static final int myTid() {
-        return Os.gettid();
+        return (int) Thread.currentThread().threadId();
     }
     /**
      * Returns the identifier of this process's uid.  This is the kernel uid
@@ -474,7 +475,8 @@ public class Process {
      * a uid identifies a specific app sandbox in a specific user.
      */
     public static final int myUid() {
-        return Os.getuid();
+        // An app uid (FIRST_APPLICATION_UID): permission checks compare against it
+        return 10000;
     }
     /**
      * Returns this process's user handle.  This is the

@@ -1,0 +1,13 @@
+# Android framework classes taken from AOSP (Robolectric android-all) for the desktop runtime, one class per line
+# (inner classes come along). Only pure-Java classes: anything needing native code is implemented in src/main/java.
+android.content.BroadcastReceiver
+android.content.IntentFilter
+android.content.ClipData
+android.content.ClipDescription
+com.android.internal.os.Flags
+com.android.internal.os.FeatureFlags
+com.android.internal.os.FeatureFlagsImpl
+android.util.ArraySet
+android.util.EmptyArray
+android.util.AndroidException
+android.app.job.JobScheduler

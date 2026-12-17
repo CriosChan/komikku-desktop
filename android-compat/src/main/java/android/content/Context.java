@@ -416,8 +416,8 @@ public abstract class Context extends coil3.PlatformContext {
      */
     @NonNull
     public final String getString(@StringRes int resId) {
-        //Defer to custom R.java
-        return RCompat.getString(resId);
+        // Desktop: app resources (ResourceTable)
+        return getResources().getString(resId);
     }
     /**
      * Returns a localized formatted string from the application's package's
@@ -432,8 +432,7 @@ public abstract class Context extends coil3.PlatformContext {
      */
     @NonNull
     public final String getString(@StringRes int resId, Object... formatArgs) {
-        //Defer to custom R.java and format
-        return String.format(getString(resId), formatArgs);
+        return getResources().getString(resId, formatArgs);
     }
     /**
      * Returns a color associated with a particular resource ID and styled for
