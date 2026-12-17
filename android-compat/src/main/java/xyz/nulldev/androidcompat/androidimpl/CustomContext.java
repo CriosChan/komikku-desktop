@@ -82,6 +82,10 @@ public class CustomContext extends Context {
     {
         serviceMap.put(Context.CONNECTIVITY_SERVICE, ConnectivityManager.INSTANCE);
         serviceMap.put(Context.POWER_SERVICE, PowerManager.INSTANCE);
+        serviceMap.put(Context.NOTIFICATION_SERVICE, android.app.NotificationManager.getInstance());
+        serviceMap.put(Context.ALARM_SERVICE, android.app.AlarmManager.INSTANCE);
+        serviceMap.put(Context.ACTIVITY_SERVICE, android.app.ActivityManager.INSTANCE);
+        serviceMap.put(Context.JOB_SCHEDULER_SERVICE, xyz.nulldev.androidcompat.service.DesktopJobScheduler.INSTANCE);
     }
 
     @Override
@@ -131,8 +135,11 @@ public class CustomContext extends Context {
 
     @Override
     public String getPackageName() {
-        return null;
+        return packageName;
     }
+
+    /** Package name of the emulated app (set by the desktop shell to the app's id). */
+    public static volatile String packageName = "app.komikku";
 
     @Override
     public String getBasePackageName() {
@@ -141,7 +148,7 @@ public class CustomContext extends Context {
 
     @Override
     public String getOpPackageName() {
-        return null;
+        return packageName;
     }
 
     @Override
@@ -312,7 +319,9 @@ public class CustomContext extends Context {
 
     @Override
     public File getDatabasePath(String s) {
-        return new File(new File(androidFiles.getRootDir(), "databases"), s);
+        File dir = new File(androidFiles.getRootDir(), "databases");
+        dir.mkdirs();
+        return new File(dir, s);
     }
 
     @Override
@@ -357,12 +366,12 @@ public class CustomContext extends Context {
 
     @Override
     public void startActivity(Intent intent) {
-
+        xyz.nulldev.androidcompat.IntentRouter.startActivity(intent);
     }
 
     @Override
     public void startActivity(Intent intent, Bundle bundle) {
-
+        xyz.nulldev.androidcompat.IntentRouter.startActivity(intent);
     }
 
     @Override
@@ -387,12 +396,12 @@ public class CustomContext extends Context {
 
     @Override
     public void sendBroadcast(Intent intent) {
-
+        xyz.nulldev.androidcompat.IntentRouter.sendBroadcast(this, intent);
     }
 
     @Override
     public void sendBroadcast(Intent intent, String s) {
-
+        xyz.nulldev.androidcompat.IntentRouter.sendBroadcast(this, intent);
     }
 
     @Override
@@ -497,11 +506,13 @@ public class CustomContext extends Context {
 
     @Override
     public Intent registerReceiver(BroadcastReceiver broadcastReceiver, IntentFilter intentFilter) {
+        xyz.nulldev.androidcompat.IntentRouter.register(broadcastReceiver, intentFilter);
         return null;
     }
 
     @Override
     public Intent registerReceiver(BroadcastReceiver broadcastReceiver, IntentFilter intentFilter, String s, Handler handler) {
+        xyz.nulldev.androidcompat.IntentRouter.register(broadcastReceiver, intentFilter);
         return null;
     }
 
@@ -511,7 +522,7 @@ public class CustomContext extends Context {
     }
 
     public void unregisterReceiver(BroadcastReceiver broadcastReceiver) {
-
+        xyz.nulldev.androidcompat.IntentRouter.unregister(broadcastReceiver);
     }
 
     @Override
@@ -560,6 +571,9 @@ public class CustomContext extends Context {
 
     @Override
     public String getSystemServiceName(Class<?> aClass) {
+        for (Map.Entry<String, Object> e : serviceMap.entrySet()) {
+            if (aClass.isInstance(e.getValue())) return e.getKey();
+        }
         return null;
     }
 
