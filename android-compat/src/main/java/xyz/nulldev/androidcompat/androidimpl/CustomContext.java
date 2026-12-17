@@ -78,6 +78,8 @@ public class CustomContext extends Context {
 
     private Logger logger = LoggerFactory.getLogger(CustomContext.class);
 
+    private final ContentResolver contentResolver = new ContentResolver(this);
+
     private Map<String, Object> serviceMap = new HashMap<>();
     {
         serviceMap.put(Context.CONNECTIVITY_SERVICE, ConnectivityManager.INSTANCE);
@@ -105,7 +107,7 @@ public class CustomContext extends Context {
 
     @Override
     public ContentResolver getContentResolver() {
-        return null;
+        return contentResolver;
     }
 
     @Override

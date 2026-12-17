@@ -824,7 +824,7 @@ public class FakePackageManager extends PackageManager {
 
     @Override
     public boolean canRequestPackageInstalls() {
-        return false;
+        return true; // desktop: extensions are installed by the app itself, no permission to ask for
     }
 
     @Override
