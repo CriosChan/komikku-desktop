@@ -125,16 +125,28 @@ abstract class GenerateAndroidR : DefaultTask() {
         base.resolve("$pkg/index.txt").writeText(index.toString())
         // The files themselves, merged like Android does (later dirs don't override earlier ones).
         val res = base.resolve("$pkg/res")
-        resDirs.files.filter { it.isDirectory }.forEach { dir ->
+        resDirs.files.filter { it.isDirectory }.forEachIndexed { index, dir ->
             dir.walkTopDown().filter { it.isFile }.forEach { file ->
                 val target = res.resolve(file.relativeTo(dir).path)
-                if (!target.exists()) file.copyTo(target)
+                when {
+                    !target.exists() -> file.copyTo(target)
+                    // values are merged entry by entry, not file by file: keep the library's file next to the app's
+                    target.parentFile.name.startsWith("values") ->
+                        file.copyTo(target.resolveSibling("${target.nameWithoutExtension}__$index.${target.extension}"))
+                }
             }
         }
-        base.resolve("$pkg/values.txt").writeText(
-            res.resolve("values").listFiles().orEmpty().filter { it.extension == "xml" }.sorted()
-                .joinToString("") { "values/${it.name}\n" },
-        )
+        val ownValues = res.resolve("values").listFiles().orEmpty().filter { it.extension == "xml" }.sorted()
+        // The Android libraries' default values (androidx dimens, colors…) come last: the app's win, as on Android.
+        val libraryValues = aars.files.filter { it.isFile }.mapNotNull { aar ->
+            java.util.zip.ZipFile(aar).use { zip ->
+                val entry = zip.getEntry("res/values/values.xml") ?: return@use null
+                val target = res.resolve("values/aar__${aar.nameWithoutExtension}.xml")
+                zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+                target
+            }
+        }.sorted()
+        base.resolve("$pkg/values.txt").writeText((ownValues + libraryValues).joinToString("") { "values/${it.name}\n" })
     }
 
     private fun writeR(out: File, pkg: String, symbols: Symbols, ids: Map<String, Int>) {

@@ -70,10 +70,13 @@ object ResourceTable {
     @JvmStatic
     fun filePath(id: Int): String? {
         val e = require(id)
-        for (folder in folders(e.type)) {
-            for (ext in listOf("xml", "png", "webp", "jpg", "9.png", "ttf", "otf", "json", "txt", "gif")) {
-                val path = "komikku-res/${e.pkg}/res/$folder/${e.name}.$ext"
-                if (loader.getResource(path) != null) return path
+        // The owning package first, then the other modules (Android merges their resources)
+        for (pkg in listOf(e.pkg) + packages.filter { it != e.pkg }) {
+            for (folder in folders(e.type)) {
+                for (ext in listOf("xml", "png", "webp", "jpg", "9.png", "ttf", "otf", "json", "txt", "gif")) {
+                    val path = "komikku-res/$pkg/res/$folder/${e.name}.$ext"
+                    if (loader.getResource(path) != null) return path
+                }
             }
         }
         return null
@@ -138,16 +141,25 @@ object ResourceTable {
                     "item" -> el.getAttribute("type")
                     else -> el.tagName
                 }
-                if (name.isNotEmpty()) map["$type/$name"] = el
+                // First definition wins: the app's files (x.xml) come before the libraries' (x__n.xml)
+                if (name.isNotEmpty()) map.putIfAbsent("$type/$name", el)
             }
         }
         map
     }
 
+    /** Android framework resources (package 0x01): there is no framework theme on desktop, their defaults apply. */
+    private fun isFramework(id: Int) = id ushr 24 == 0x01 && id !in entries
+
     private fun value(id: Int): Element? {
+        if (isFramework(id)) return null
         val e = require(id)
-        return valuesOf(e.pkg)["${e.type}/${e.name}"]
+        val key = "${e.type}/${e.name}"
+        // Android merges the values of every module: a library's value can sit behind the app's id
+        return valuesOf(e.pkg)[key] ?: packages.firstNotNullOfOrNull { valuesOf(it)[key] }
     }
+
+    private val packages by lazy { entries.values.map { it.pkg }.distinct() }
 
     private fun resolveReference(text: String): String {
         val ref = Regex("@(?:[a-z.]+:)?([a-z]+)/([A-Za-z0-9_.]+)").matchEntire(text.trim()) ?: return text
@@ -193,6 +205,7 @@ object ResourceTable {
 
     @JvmStatic
     fun getColor(id: Int): Int {
+        if (isFramework(id)) return 0
         val text = resolveReference(value(id)?.textContent?.trim() ?: throw NotFound("Color ${require(id).name}"))
         return parseColor(text)
     }
@@ -206,6 +219,7 @@ object ResourceTable {
     /** Dimension in pixels (density 1: dp = sp = px). */
     @JvmStatic
     fun getDimension(id: Int): Float {
+        if (isFramework(id)) return 0f
         val text = resolveReference(value(id)?.textContent ?: throw NotFound("Dimen ${require(id).name}")).trim()
         return text.takeWhile { it.isDigit() || it == '.' || it == '-' }.toFloatOrNull() ?: 0f
     }
