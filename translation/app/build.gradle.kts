@@ -47,6 +47,23 @@ komikkuModule {
         "eu/kanade/tachiyomi/ui/download/DownloadHeaderItem.kt",
         "eu/kanade/tachiyomi/ui/download/DownloadHolder.kt",
         "eu/kanade/tachiyomi/ui/download/DownloadItem.kt",
+        // View-based reader viewers (replaced by Compose viewers, see override/.../ui/reader)
+        "eu/kanade/tachiyomi/ui/reader/viewer/pager/Pager.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerPageHolder.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerTransitionHolder.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerViewerAdapter.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonAdapter.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonBaseHolder.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonFrame.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonLayoutManager.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonPageHolder.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonRecyclerView.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/webtoon/WebtoonTransitionHolder.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/ReaderProgressIndicator.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/ReaderTransitionView.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/GestureDetectorWithLongTap.kt",
+        "eu/kanade/tachiyomi/ui/reader/viewer/ReaderButton.kt",
+        "eu/kanade/tachiyomi/ui/reader/ReaderNavigationOverlayView.kt",
     )
 }
 
@@ -123,6 +140,8 @@ val generateBuildConfig by tasks.registering(GenerateBuildConfig::class) {
 val generateViewBindings by tasks.registering(GenerateViewBindings::class) {
     layoutDirs.from(file("src/main/res/layout"))
     packageName.set("eu.kanade.tachiyomi")
+    // Reader layouts: the reader is rebuilt in Compose (override/.../ui/reader)
+    excludedLayouts.addAll("reader_activity", "reader_error")
     sourceDir.set(generatedJava.map { it.dir("viewbinding") })
 }
 sourceSets.main {
@@ -216,6 +235,7 @@ dependencies {
     implementation("androidx.viewpager:viewpager:1.1.0")
     implementation("androidx.interpolator:interpolator:1.0.0")
     implementation("androidx.work:work-runtime:2.11.2")
+    implementation("androidx.room:room-runtime:2.7.0") // android flavour, see the substitution below
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("eu.davidea:flexible-adapter:5.1.0")
@@ -235,7 +255,32 @@ dependencies {
     implementation("androidx.concurrent:concurrent-futures-ktx:1.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:${libs.versions.coroutines.get()}")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    implementation("androidx.lifecycle:lifecycle-process:2.10.0")
+    // lifecycle-process: replaced by compose-compat's ProcessLifecycleOwner (driven by the desktop window)
     implementation("io.github.kevinnzou:compose-webview:0.33.6")
     implementation("com.github.a914-gowtham:compose-ratingbar:1.3.12")
+}
+
+// --- Desktop shell: entry point, window and the routing of Android intents (translation/app/desktop) ---
+kotlin.sourceSets.named("main") { kotlin.srcDir(rootProject.file("translation/app/desktop")) }
+
+compose.desktop {
+    application {
+        mainClass = "komikku.desktop.shell.MainKt"
+        jvmArgs += listOf(
+            "-Dfile.encoding=UTF-8",
+            "--enable-native-access=ALL-UNNAMED",
+            "--sun-misc-unsafe-memory-access=allow",
+            "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
+            "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",
+        )
+    }
+}
+
+// WorkManager's database is generated for Room's Android flavour (androidx.collection maps, LiveData, compat
+// builder): run that one, over android-compat's JDBC-backed android.database.sqlite.
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("androidx.room:room-runtime-jvm")).using(module("androidx.room:room-runtime-android:2.7.0"))
+        substitute(module("androidx.sqlite:sqlite-jvm")).using(module("androidx.sqlite:sqlite-android:2.7.0"))
+    }
 }

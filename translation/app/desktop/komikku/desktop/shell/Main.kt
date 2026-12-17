@@ -1,0 +1,82 @@
+package komikku.desktop.shell
+
+import android.app.Application
+import android.os.Looper
+import androidx.compose.ui.window.application
+import ca.gosyer.appdirs.AppDirs
+import dev.icerock.moko.resources.MokoResources
+import eu.kanade.tachiyomi.App
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
+import xyz.nulldev.androidcompat.AndroidCompat
+import xyz.nulldev.androidcompat.AndroidCompatInitializer
+import xyz.nulldev.androidcompat.IntentRouter
+import xyz.nulldev.androidcompat.androidCompatModule
+import xyz.nulldev.ts.config.configManagerModule
+import java.io.File
+
+/** Komikku's Application, created by [bootstrap]. */
+lateinit var app: App
+    private set
+
+/**
+ * Starts the Android layer the way the Android framework would: main looper, android-compat services (Koin), then
+ * Komikku's own Application (Injekt modules, logging, Coil, migrations).
+ */
+fun bootstrap(dataRoot: File) {
+    dataRoot.mkdirs()
+    // Must be set before anything resolves android-compat's root dir.
+    System.setProperty("komikku.desktop.rootDir", dataRoot.absolutePath)
+
+    // Android main looper: Komikku and extensions post to Handler(Looper.getMainLooper())
+    val looperReady = java.util.concurrent.CountDownLatch(1)
+    Thread(
+        {
+            Looper.prepareMainLooper()
+            looperReady.countDown()
+            Looper.loop()
+        },
+        "android-main-looper",
+    ).apply { isDaemon = true }.start()
+    looperReady.await()
+
+    // Komikku's GlobalExceptionHandler chains to the platform's default handler
+    if (Thread.getDefaultUncaughtExceptionHandler() == null) {
+        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+            System.err.println("Uncaught exception in ${thread.name}")
+            e.printStackTrace()
+        }
+    }
+
+    xyz.nulldev.androidcompat.androidimpl.CustomContext.packageName = eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID
+    app = App()
+    startKoin {
+        modules(
+            module { single<Application> { app } },
+            androidCompatModule(),
+            configManagerModule(),
+        )
+    }
+    AndroidCompatInitializer().init()
+    MokoResources.installInResourceTable()
+    IntentRouter.activityStarter = java.util.function.Consumer { DesktopActivities.start(it) }
+    // Like Android, Application.onCreate runs on the main looper, before anything it posts there
+    val started = java.util.concurrent.CompletableFuture<Unit>()
+    android.os.Handler(Looper.getMainLooper()).post {
+        try {
+            AndroidCompat().startApp(app)
+            started.complete(Unit)
+        } catch (e: Throwable) {
+            started.completeExceptionally(e)
+        }
+    }
+    started.get()
+}
+
+fun main() {
+    val dataRoot = File(System.getProperty("komikku.desktop.rootDir") ?: AppDirs { appName = "Komikku" }.getUserDataDir())
+    bootstrap(dataRoot)
+    application {
+        KomikkuWindow(onCloseRequest = ::exitApplication)
+    }
+}
