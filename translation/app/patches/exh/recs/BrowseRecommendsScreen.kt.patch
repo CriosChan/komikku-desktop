@@ -1,0 +1,10 @@
+--- a/exh/recs/BrowseRecommendsScreen.kt
++++ b/exh/recs/BrowseRecommendsScreen.kt
+@@ -13,6 +13,7 @@
+ import cafe.adriel.voyager.core.model.rememberScreenModel
+ import cafe.adriel.voyager.navigator.LocalNavigator
+ import cafe.adriel.voyager.navigator.currentOrThrow
++import dev.icerock.moko.resources.getString
+ import eu.kanade.core.util.ifSourcesLoaded
+ import eu.kanade.presentation.browse.BrowseSourceContent
+ import eu.kanade.presentation.browse.components.BrowseSourceSimpleToolbar

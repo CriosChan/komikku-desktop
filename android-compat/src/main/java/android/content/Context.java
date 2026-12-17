@@ -45,7 +45,15 @@ import java.lang.annotation.RetentionPolicy;
  * up-calls for application-level operations such as launching activities,
  * broadcasting and receiving intents, etc.
  */
-public abstract class Context {
+/*
+ * Desktop: on Android, Coil's PlatformContext is Context (typealias). On the JVM it is an empty class:
+ * extending it lets Android code pass a Context to Coil (ImageRequest.Builder(context)…) unchanged.
+ */
+public abstract class Context extends coil3.PlatformContext {
+    protected Context() {
+        super((kotlin.jvm.internal.DefaultConstructorMarker) null);
+    }
+
     /**
      * File creation mode: the default mode, where the created file can only
      * be accessed by the calling application (or all applications sharing the

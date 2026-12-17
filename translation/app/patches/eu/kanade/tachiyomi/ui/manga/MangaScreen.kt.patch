@@ -1,0 +1,10 @@
+--- a/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt
++++ b/eu/kanade/tachiyomi/ui/manga/MangaScreen.kt
+@@ -41,6 +41,7 @@
+ import dev.chrisbanes.haze.HazeStyle
+ import dev.chrisbanes.haze.hazeEffect
+ import dev.icerock.moko.resources.StringResource
++import dev.icerock.moko.resources.getString
+ import eu.kanade.core.util.ifSourcesLoaded
+ import eu.kanade.domain.manga.model.hasCustomCover
+ import eu.kanade.domain.manga.model.toSManga

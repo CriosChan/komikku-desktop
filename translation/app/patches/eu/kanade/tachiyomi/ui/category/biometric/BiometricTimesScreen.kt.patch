@@ -1,0 +1,10 @@
+--- a/eu/kanade/tachiyomi/ui/category/biometric/BiometricTimesScreen.kt
++++ b/eu/kanade/tachiyomi/ui/category/biometric/BiometricTimesScreen.kt
+@@ -9,6 +9,7 @@
+ import cafe.adriel.voyager.navigator.LocalNavigator
+ import cafe.adriel.voyager.navigator.currentOrThrow
+ import com.google.android.material.timepicker.MaterialTimePicker
++import dev.icerock.moko.resources.getString
+ import eu.kanade.presentation.category.BiometricTimesScreen
+ import eu.kanade.presentation.category.components.CategoryDeleteDialog
+ import eu.kanade.presentation.util.Screen

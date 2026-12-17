@@ -1,0 +1,10 @@
+--- a/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
++++ b/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
+@@ -46,6 +46,7 @@
+ import com.hippo.unifile.UniFile
+ import com.journeyapps.barcodescanner.ScanContract
+ import com.journeyapps.barcodescanner.ScanOptions
++import dev.icerock.moko.resources.getString
+ import eu.kanade.domain.sync.SyncPreferences
+ import eu.kanade.presentation.more.settings.Preference
+ import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen.PasswordDialog

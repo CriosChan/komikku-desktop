@@ -21,6 +21,7 @@ jcef = "144.0.15-g72717cf-chromium-144.0.7559.172-api-1.21-262-b37"
 # Translation layer (same artifacts as komikku/gradle/libs.versions.toml)
 komikku-injekt = "com.github.mihonapp:injekt:91edab2317"
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.10.0-alpha05" }
 moko-resources = { module = "dev.icerock.moko:resources", version.ref = "moko" }
 lwjgl-core = { module = "org.lwjgl:lwjgl", version.ref = "lwjgl" }
 lwjgl-sdl = { module = "org.lwjgl:lwjgl-sdl", version.ref = "lwjgl" }

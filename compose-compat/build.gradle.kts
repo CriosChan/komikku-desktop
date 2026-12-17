@@ -16,8 +16,9 @@ dependencies {
     api(compose.desktop.common)
     api(compose.foundation)
     api("org.jetbrains.compose.ui:ui-backhandler:${libs.versions.compose.get()}")
-    api(compose.material3)
+    api(libs.compose.material3)
     api(compose.animationGraphics)
     // ActivityResultContracts & co (their Android classes.jar; the Compose functions are reimplemented here)
     api("androidx.activity:activity:1.13.0")
+    api("io.coil-kt.coil3:coil:${libs.versions.coil.get()}")
 }

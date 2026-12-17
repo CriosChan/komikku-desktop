@@ -182,3 +182,71 @@ abstract class GenerateBuildConfig : DefaultTask() {
         file.writeText("package $pkg;\n\n// Generated (translation layer). Do not edit.\npublic final class BuildConfig {\n$body\n}\n")
     }
 }
+
+/**
+ * ViewBinding classes for the module's layouts (same names and fields as Android's), so View-based code compiles.
+ * Views can't be inflated on the desktop: inflate/bind throw, the screens using them are replaced by overrides.
+ */
+@CacheableTask
+abstract class GenerateViewBindings : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val layoutDirs: ConfigurableFileCollection
+
+    @get:Input
+    abstract val packageName: Property<String>
+
+    @get:OutputDirectory
+    abstract val sourceDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val pkg = packageName.get() + ".databinding"
+        val out = sourceDir.get().asFile.resolve(pkg.replace('.', '/'))
+        out.deleteRecursively()
+        out.mkdirs()
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        layoutDirs.files.filter { it.isDirectory }.flatMap { it.listFiles().orEmpty().toList() }
+            .filter { it.extension == "xml" }.forEach { file ->
+                val root = factory.newDocumentBuilder().parse(file).documentElement
+                val className = file.nameWithoutExtension.split('_').joinToString("") { it.replaceFirstChar(Char::uppercase) } + "Binding"
+                val fields = mutableListOf<Pair<String, String>>()
+                fun visit(element: Element) {
+                    val id = element.getAttributeNS("http://schemas.android.com/apk/res/android", "id")
+                    if (id.startsWith("@+id/") || id.startsWith("@id/")) {
+                        val name = id.substringAfter('/').split('_').mapIndexed { i, part ->
+                            if (i == 0) part else part.replaceFirstChar(Char::uppercase)
+                        }.joinToString("")
+                        if (fields.none { it.first == name }) fields += name to viewType(element.tagName)
+                    }
+                    element.childElements().forEach(::visit)
+                }
+                visit(root)
+                val rootType = viewType(root.tagName)
+                val java = buildString {
+                    append("package $pkg;\n\n// Generated (translation layer): Android layout ${file.name}, not inflatable on desktop.\n")
+                    append("public final class $className {\n")
+                    append("    private final $rootType rootView;\n")
+                    fields.forEach { (name, type) -> append("    public final $type $name;\n") }
+                    append("\n    private $className() {\n        throw unsupported();\n    }\n\n")
+                    append("    public $rootType getRoot() {\n        return rootView;\n    }\n\n")
+                    append("    public static $className inflate(android.view.LayoutInflater inflater) {\n        throw unsupported();\n    }\n\n")
+                    append("    public static $className inflate(android.view.LayoutInflater inflater, android.view.ViewGroup parent, boolean attachToParent) {\n        throw unsupported();\n    }\n\n")
+                    append("    public static $className bind(android.view.View rootView) {\n        throw unsupported();\n    }\n\n")
+                    append("    private static UnsupportedOperationException unsupported() {\n")
+                    append("        return new UnsupportedOperationException(\"Android layout ${file.name} has no desktop version yet\");\n    }\n}\n")
+                }
+                out.resolve("$className.java").writeText(java)
+            }
+    }
+
+    private fun viewType(tag: String): String = when {
+        '.' in tag -> tag
+        tag == "View" || tag == "ViewStub" || tag == "SurfaceView" || tag == "TextureView" -> "android.view.$tag"
+        tag == "WebView" -> "android.webkit.WebView"
+        else -> "android.widget.$tag"
+    }
+
+    private fun Element.childElements(): List<Element> =
+        (0 until childNodes.length).map { childNodes.item(it) }.filterIsInstance<Element>()
+}

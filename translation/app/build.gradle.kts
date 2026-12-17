@@ -60,7 +60,13 @@ val generateBuildConfig by tasks.registering(GenerateBuildConfig::class) {
     )
     sourceDir.set(generatedJava.map { it.dir("buildconfig") })
 }
+val generateViewBindings by tasks.registering(GenerateViewBindings::class) {
+    layoutDirs.from(file("src/main/res/layout"))
+    packageName.set("eu.kanade.tachiyomi")
+    sourceDir.set(generatedJava.map { it.dir("viewbinding") })
+}
 sourceSets.main {
+    java.srcDir(generateViewBindings.map { it.sourceDir })
     java.srcDir(generateAppR.map { it.sourceDir })
     java.srcDir(generateBuildConfig.map { it.sourceDir })
     resources.srcDir(generateAppR.map { it.resourceDir })
@@ -84,7 +90,7 @@ dependencies {
     // Compose (Compose Multiplatform desktop)
     implementation(compose.desktop.currentOs)
     implementation(compose.foundation)
-    implementation(compose.material3)
+    implementation(libs.compose.material3)
     implementation(compose.materialIconsExtended)
     implementation(compose.animation)
     implementation(compose.animationGraphics)
@@ -102,9 +108,9 @@ dependencies {
 
     // KMP libraries Komikku uses (JVM variants)
     implementation(libs.komikku.injekt)
-    implementation("io.coil-kt.coil3:coil:3.5.0")
-    implementation("io.coil-kt.coil3:coil-compose:3.5.0")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.5.0")
+    implementation("io.coil-kt.coil3:coil:${libs.versions.coil.get()}")
+    implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:${libs.versions.coil.get()}")
     implementation("cafe.adriel.voyager:voyager-navigator:1.1.0-beta03")
     implementation("cafe.adriel.voyager:voyager-screenmodel:1.1.0-beta03")
     implementation("cafe.adriel.voyager:voyager-tab-navigator:1.1.0-beta03")
@@ -165,4 +171,9 @@ dependencies {
     implementation("me.zhanghai.android.materialratingbar:library:1.4.0")
     implementation("net.zetetic:sqlcipher-android:4.19.1")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("androidx.cardview:cardview:1.0.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    implementation("androidx.lifecycle:lifecycle-process:2.10.0")
+    implementation("io.github.kevinnzou:compose-webview:0.33.6")
+    implementation("com.github.a914-gowtham:compose-ratingbar:1.3.12")
 }

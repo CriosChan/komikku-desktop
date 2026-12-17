@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.get()}")
+    implementation("io.github.java-diff-utils:java-diff-utils:4.15")
 }
 
 gradlePlugin {
