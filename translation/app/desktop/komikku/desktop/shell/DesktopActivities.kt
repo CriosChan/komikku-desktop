@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
+import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
@@ -38,12 +39,21 @@ object DesktopActivities {
             }
             component == ReaderActivity::class.java.name -> openReader(intent)
             component == "eu.kanade.tachiyomi.crash.CrashActivity" -> CrashLauncher.open(intent)
-            component == WebViewActivity::class.java.name -> {
-                intent.getStringExtra("url_key")?.let(::browse)
-            }
+            component == WebViewActivity::class.java.name -> openWebView(intent)
             intent.action == Intent.ACTION_VIEW && intent.data != null -> view(intent.data!!)
             intent.action == Intent.ACTION_SEND -> share(intent)
             else -> logcat(LogPriority.WARN) { "No desktop handler for $intent" }
+        }
+    }
+
+    /** WebViewActivity: the same content as a screen, in the embedded Chromium. */
+    private fun openWebView(intent: Intent) {
+        val url = intent.getStringExtra("url_key") ?: return
+        val sourceId = intent.extras?.get("source_key") as? Long
+        val title = intent.getStringExtra("title_key")
+        SwingUtilities.invokeLater {
+            val navigator = navigator ?: return@invokeLater browse(url)
+            navigator.push(WebViewScreen(url, title, sourceId))
         }
     }
 

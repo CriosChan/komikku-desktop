@@ -75,6 +75,8 @@ fun bootstrap(dataRoot: File) {
         )
     }
     AndroidCompatInitializer().init()
+    // Chromium for the WebViews (Cloudflare, logins): downloaded and started the first time one needs it
+    komikku.desktop.shell.webview.CEFManager.init(dataRoot)
     MokoResources.installInResourceTable()
     IntentRouter.activityStarter = java.util.function.Consumer { DesktopActivities.start(it) }
     // Like Android, Application.onCreate runs on the main looper, before anything it posts there

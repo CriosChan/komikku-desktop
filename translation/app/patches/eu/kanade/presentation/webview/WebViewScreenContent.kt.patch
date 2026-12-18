@@ -1,0 +1,15 @@
+--- a/eu/kanade/presentation/webview/WebViewScreenContent.kt
++++ b/eu/kanade/presentation/webview/WebViewScreenContent.kt
+@@ -112,7 +112,11 @@
+     // KMK <--
+ 
+     DisposableEffect(Unit) {
+-        onDispose { isActive = false }
++        onDispose {
++            isActive = false
++            // desktop: no activity to take the WebViews (Chromium browsers) with it, the stack goes with the screen
++            windowStack.items.forEach { it.webView?.destroy() }
++        }
+     }
+ 
+     val headersHost = remember { url.toUri().host }
