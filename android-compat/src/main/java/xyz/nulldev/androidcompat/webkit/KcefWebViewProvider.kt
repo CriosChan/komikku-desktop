@@ -162,6 +162,7 @@ class KcefWebViewProvider(
         const val PAGE_WORLD_NAME = ""
 
         private const val PRELOAD_PAGE = "about:blank#suwayomipreloadingpage"
+        private val WEB_SCHEMES = setOf("http", "https", "about", "data", "file", "blob", "chrome", "devtools", "javascript")
 
         private fun findHandler(): Lazy<InitBrowserHandler?> =
             // optional: none is registered on desktop
@@ -286,6 +287,24 @@ class KcefWebViewProvider(
                 }
             }
         }
+    }
+
+    /** A navigation Chromium refused (unknown scheme): there is no CefRequest anymore. */
+    private class SchemeRequest(
+        private val uri: Uri,
+        private val mainFrame: Boolean,
+    ) : WebResourceRequest {
+        override fun getUrl(): Uri = uri
+
+        override fun isForMainFrame(): Boolean = mainFrame
+
+        override fun isRedirect(): Boolean = true
+
+        override fun hasGesture(): Boolean = false
+
+        override fun getMethod(): String = "GET"
+
+        override fun getRequestHeaders(): Map<String, String> = emptyMap()
     }
 
     private class CefWebResourceRequest(
@@ -443,6 +462,13 @@ class KcefWebViewProvider(
             failedUrl: String,
         ) {
             Log.w(TAG, "Load error ($failedUrl) [$errorCode]: $errorText")
+            // Chromium can't open app schemes (komikku://…-auth OAuth redirects…): like Android, the client decides
+            val scheme = failedUrl.substringBefore(':', "").lowercase()
+            if (scheme.isNotEmpty() && scheme !in WEB_SCHEMES) {
+                val request = SchemeRequest(Uri.parse(failedUrl), frame.isMain)
+                handler.post { viewClient.shouldOverrideUrlLoading(view, request) }
+                return
+            }
             // TODO: translate correctly
             handler.post {
                 viewClient.onReceivedError(view, WebViewClient.ERROR_UNKNOWN, errorText, frame.url)

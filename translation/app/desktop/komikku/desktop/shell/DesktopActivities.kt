@@ -16,6 +16,8 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.net.URI
+import komikku.desktop.shell.webview.OAuthLogin
+import komikku.desktop.shell.webview.OAuthLoginScreen
 import javax.swing.SwingUtilities
 
 /**
@@ -78,7 +80,13 @@ object DesktopActivities {
             runCatching { Desktop.getDesktop().open(file) }
                 .onFailure { runCatching { ProcessBuilder("xdg-open", file.path).start() } }
         } else {
-            browse(uri.toString())
+            when {
+                OAuthLogin.isRedirect(uri) -> OAuthLogin.handleRedirect(uri)
+                OAuthLogin.isAuthorizationPage(uri) -> SwingUtilities.invokeLater {
+                    navigator?.push(OAuthLoginScreen(uri.toString())) ?: browse(uri.toString())
+                }
+                else -> browse(uri.toString())
+            }
         }
     }
 
