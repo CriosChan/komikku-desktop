@@ -14,7 +14,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -34,6 +37,8 @@ import androidx.compose.ui.window.rememberWindowState
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
@@ -51,18 +56,39 @@ import javax.swing.SwingUtilities
 import uy.kohesive.injekt.api.get
 
 /** The Android locals Komikku's screens read (an Activity provides them on Android). */
+// LocalSystemTheme is Compose-internal: fine, the app ships the exact Compose version it is built with
+@OptIn(InternalComposeUiApi::class)
 @Composable
 fun ProvideAndroidLocals(content: @Composable () -> Unit) {
     val view = remember { android.view.View(app) }
-    BoxWithConstraints {
-        val configuration = desktopConfiguration(maxWidth.value.toInt(), maxHeight.value.toInt(), isSystemInDarkTheme())
-        CompositionLocalProvider(
-            LocalContext provides app,
-            LocalView provides view,
-            LocalConfiguration provides configuration,
-            content = content,
-        )
+    // Light/dark setting (AppCompatDelegate's night mode on Android): what isSystemInDarkTheme() answers
+    val uiPreferences = remember { Injekt.get<UiPreferences>() }
+    val themeMode by uiPreferences.themeMode.collectAsState()
+    val systemTheme = when (themeMode) {
+        ThemeMode.LIGHT -> SystemTheme.Light
+        ThemeMode.DARK -> SystemTheme.Dark
+        else -> LocalSystemTheme.current
     }
+    CompositionLocalProvider(LocalSystemTheme provides systemTheme) {
+        BoxWithConstraints {
+            val configuration = desktopConfiguration(maxWidth.value.toInt(), maxHeight.value.toInt(), isSystemInDarkTheme())
+            CompositionLocalProvider(
+                LocalContext provides app,
+                LocalView provides view,
+                LocalConfiguration provides configuration,
+                content = content,
+            )
+        }
+    }
+}
+
+/** TachiyomiTheme following the theme settings live (Android recreates the activity when they change). */
+@Composable
+private fun DesktopTheme(content: @Composable () -> Unit) {
+    val uiPreferences = remember { Injekt.get<UiPreferences>() }
+    val appTheme by uiPreferences.appTheme.collectAsState()
+    val amoled by uiPreferences.themeDarkAmoled.collectAsState()
+    TachiyomiTheme(appTheme = appTheme, amoled = amoled, content = content)
 }
 
 /**
@@ -115,7 +141,7 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
             ) {
                 DesktopActivities.window = window
                 ProvideAndroidLocals {
-                    TachiyomiTheme {
+                    DesktopTheme {
                         MainContent(crash = DesktopWindowCrash.crash)
                     }
                 }
