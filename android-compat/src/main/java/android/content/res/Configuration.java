@@ -358,7 +358,9 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * the given size.
      */
     public boolean isLayoutSizeAtLeast(int size) {
-        throw new RuntimeException("Stub!");
+        int cur = screenLayout & SCREENLAYOUT_SIZE_MASK;
+        if (cur == SCREENLAYOUT_SIZE_UNDEFINED) return false;
+        return cur >= size;
     }
 
     /** Constant for {@link #touchscreen}: a value indicating that no value has been set. */
@@ -856,7 +858,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * Makes a deep copy suitable for modification.
      */
     public Configuration(Configuration o) {
-        throw new RuntimeException("Stub!");
+        setTo(o);
     }
 
     /* This brings mLocaleList in sync with locale in case a user of the older API who doesn't know
@@ -874,11 +876,37 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @param o The Configuration object used to set the values of this Configuration's fields.
      */
     public void setTo(Configuration o) {
-        throw new RuntimeException("Stub!");
+        fontScale = o.fontScale;
+        mcc = o.mcc;
+        mnc = o.mnc;
+        touchscreen = o.touchscreen;
+        keyboard = o.keyboard;
+        keyboardHidden = o.keyboardHidden;
+        hardKeyboardHidden = o.hardKeyboardHidden;
+        navigation = o.navigation;
+        navigationHidden = o.navigationHidden;
+        orientation = o.orientation;
+        screenLayout = o.screenLayout;
+        colorMode = o.colorMode;
+        uiMode = o.uiMode;
+        screenWidthDp = o.screenWidthDp;
+        screenHeightDp = o.screenHeightDp;
+        smallestScreenWidthDp = o.smallestScreenWidthDp;
+        densityDpi = o.densityDpi;
+        compatScreenWidthDp = o.compatScreenWidthDp;
+        compatScreenHeightDp = o.compatScreenHeightDp;
+        compatSmallestScreenWidthDp = o.compatSmallestScreenWidthDp;
+        assetsSeq = o.assetsSeq;
+        seq = o.seq;
+        fontWeightAdjustment = o.fontWeightAdjustment;
+        locale = o.locale == null ? null : (java.util.Locale) o.locale.clone();
+        mLocaleList = o.mLocaleList;
     }
 
     public String toString() {
-        throw new RuntimeException("Stub!");
+        return "{" + fontScale + " " + mcc + "mcc" + mnc + "mnc " + locale + " uiMode=" + uiMode
+                + " w" + screenWidthDp + "dp h" + screenHeightDp + "dp sw" + smallestScreenWidthDp + "dp "
+                + densityDpi + "dpi orientation=" + orientation + "}";
     }
 
     /**
@@ -887,7 +915,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
     public void setToDefaults() {
         fontScale = 1;
         mcc = mnc = 0;
-        mLocaleList = null;
+        mLocaleList = LocaleList.getEmptyLocaleList();
         locale = null;
         touchscreen = TOUCHSCREEN_UNDEFINED;
         keyboard = KEYBOARD_UNDEFINED;
@@ -921,7 +949,28 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return a bit mask of the changed fields, as per {@link #diff}
      */
     public int updateFrom(@NonNull Configuration delta) {
-        throw new RuntimeException("Stub!");
+        int changed = diff(delta);
+        if (delta.fontScale > 0) fontScale = delta.fontScale;
+        if (delta.mcc != 0) mcc = delta.mcc;
+        if (delta.mnc != 0) mnc = delta.mnc;
+        if (delta.locale != null) { locale = (java.util.Locale) delta.locale.clone(); mLocaleList = delta.mLocaleList; }
+        if (delta.touchscreen != TOUCHSCREEN_UNDEFINED) touchscreen = delta.touchscreen;
+        if (delta.keyboard != KEYBOARD_UNDEFINED) keyboard = delta.keyboard;
+        if (delta.keyboardHidden != KEYBOARDHIDDEN_UNDEFINED) keyboardHidden = delta.keyboardHidden;
+        if (delta.hardKeyboardHidden != HARDKEYBOARDHIDDEN_UNDEFINED) hardKeyboardHidden = delta.hardKeyboardHidden;
+        if (delta.navigation != NAVIGATION_UNDEFINED) navigation = delta.navigation;
+        if (delta.navigationHidden != NAVIGATIONHIDDEN_UNDEFINED) navigationHidden = delta.navigationHidden;
+        if (delta.orientation != ORIENTATION_UNDEFINED) orientation = delta.orientation;
+        if (delta.screenLayout != SCREENLAYOUT_UNDEFINED) screenLayout = delta.screenLayout;
+        if (delta.colorMode != COLOR_MODE_UNDEFINED) colorMode = delta.colorMode;
+        if (delta.uiMode != UI_MODE_TYPE_UNDEFINED) uiMode = delta.uiMode;
+        if (delta.screenWidthDp != SCREEN_WIDTH_DP_UNDEFINED) screenWidthDp = delta.screenWidthDp;
+        if (delta.screenHeightDp != SCREEN_HEIGHT_DP_UNDEFINED) screenHeightDp = delta.screenHeightDp;
+        if (delta.smallestScreenWidthDp != SMALLEST_SCREEN_WIDTH_DP_UNDEFINED) smallestScreenWidthDp = delta.smallestScreenWidthDp;
+        if (delta.densityDpi != DENSITY_DPI_UNDEFINED) densityDpi = delta.densityDpi;
+        if (delta.fontWeightAdjustment != FONT_WEIGHT_ADJUSTMENT_UNDEFINED) fontWeightAdjustment = delta.fontWeightAdjustment;
+        if (delta.seq != 0) seq = delta.seq;
+        return changed;
     }
 
     /**
@@ -932,7 +981,27 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * values have changed.
      */
     public int diff(Configuration delta) {
-        throw new RuntimeException("Stub!");
+        int changed = 0;
+        if (delta.fontScale > 0 && fontScale != delta.fontScale) changed |= ActivityInfo.CONFIG_FONT_SCALE;
+        if (delta.mcc != 0 && mcc != delta.mcc) changed |= ActivityInfo.CONFIG_MCC;
+        if (delta.mnc != 0 && mnc != delta.mnc) changed |= ActivityInfo.CONFIG_MNC;
+        if (delta.locale != null && !delta.locale.equals(locale)) changed |= ActivityInfo.CONFIG_LOCALE | ActivityInfo.CONFIG_LAYOUT_DIRECTION;
+        if (delta.touchscreen != TOUCHSCREEN_UNDEFINED && touchscreen != delta.touchscreen) changed |= ActivityInfo.CONFIG_TOUCHSCREEN;
+        if (delta.keyboard != KEYBOARD_UNDEFINED && keyboard != delta.keyboard) changed |= ActivityInfo.CONFIG_KEYBOARD;
+        if (delta.keyboardHidden != KEYBOARDHIDDEN_UNDEFINED && keyboardHidden != delta.keyboardHidden) changed |= ActivityInfo.CONFIG_KEYBOARD_HIDDEN;
+        if (delta.hardKeyboardHidden != HARDKEYBOARDHIDDEN_UNDEFINED && hardKeyboardHidden != delta.hardKeyboardHidden) changed |= ActivityInfo.CONFIG_KEYBOARD_HIDDEN;
+        if (delta.navigation != NAVIGATION_UNDEFINED && navigation != delta.navigation) changed |= ActivityInfo.CONFIG_NAVIGATION;
+        if (delta.navigationHidden != NAVIGATIONHIDDEN_UNDEFINED && navigationHidden != delta.navigationHidden) changed |= ActivityInfo.CONFIG_KEYBOARD_HIDDEN;
+        if (delta.orientation != ORIENTATION_UNDEFINED && orientation != delta.orientation) changed |= ActivityInfo.CONFIG_ORIENTATION;
+        if (delta.screenLayout != SCREENLAYOUT_UNDEFINED && screenLayout != delta.screenLayout) changed |= ActivityInfo.CONFIG_SCREEN_LAYOUT;
+        if (delta.colorMode != COLOR_MODE_UNDEFINED && colorMode != delta.colorMode) changed |= ActivityInfo.CONFIG_COLOR_MODE;
+        if (delta.uiMode != UI_MODE_TYPE_UNDEFINED && uiMode != delta.uiMode) changed |= ActivityInfo.CONFIG_UI_MODE;
+        if (delta.screenWidthDp != SCREEN_WIDTH_DP_UNDEFINED && screenWidthDp != delta.screenWidthDp) changed |= ActivityInfo.CONFIG_SCREEN_SIZE;
+        if (delta.screenHeightDp != SCREEN_HEIGHT_DP_UNDEFINED && screenHeightDp != delta.screenHeightDp) changed |= ActivityInfo.CONFIG_SCREEN_SIZE;
+        if (delta.smallestScreenWidthDp != SMALLEST_SCREEN_WIDTH_DP_UNDEFINED && smallestScreenWidthDp != delta.smallestScreenWidthDp) changed |= ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE;
+        if (delta.densityDpi != DENSITY_DPI_UNDEFINED && densityDpi != delta.densityDpi) changed |= ActivityInfo.CONFIG_DENSITY;
+        if (delta.fontWeightAdjustment != FONT_WEIGHT_ADJUSTMENT_UNDEFINED && fontWeightAdjustment != delta.fontWeightAdjustment) changed |= 0x10000000; // ActivityInfo.CONFIG_FONT_WEIGHT_ADJUSTMENT
+        return changed;
     }
 
     /**
@@ -949,33 +1018,83 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      */
     public static boolean needNewResources(int configChanges,
             int interestingChanges) {
-        throw new RuntimeException("Stub!");
+        return (configChanges & (interestingChanges | ActivityInfo.CONFIG_FONT_SCALE)) != 0;
     }
 
     /**
      * Parcelable methods
      */
     public int describeContents() {
-        throw new RuntimeException("Stub!");
+        return 0;
     }
 
     public void writeToParcel(Parcel dest, int flags) {
-        throw new RuntimeException("Stub!");
+        dest.writeFloat(fontScale);
+        dest.writeInt(mcc);
+        dest.writeInt(mnc);
+        dest.writeInt(touchscreen);
+        dest.writeInt(keyboard);
+        dest.writeInt(keyboardHidden);
+        dest.writeInt(hardKeyboardHidden);
+        dest.writeInt(navigation);
+        dest.writeInt(navigationHidden);
+        dest.writeInt(orientation);
+        dest.writeInt(screenLayout);
+        dest.writeInt(colorMode);
+        dest.writeInt(uiMode);
+        dest.writeInt(screenWidthDp);
+        dest.writeInt(screenHeightDp);
+        dest.writeInt(smallestScreenWidthDp);
+        dest.writeInt(densityDpi);
+        dest.writeInt(compatScreenWidthDp);
+        dest.writeInt(compatScreenHeightDp);
+        dest.writeInt(compatSmallestScreenWidthDp);
+        dest.writeInt(assetsSeq);
+        dest.writeInt(seq);
+        dest.writeInt(fontWeightAdjustment);
+        dest.writeString(locale == null ? null : locale.toLanguageTag());
     }
 
     public void readFromParcel(Parcel source) {
-        throw new RuntimeException("Stub!");
+        fontScale = source.readFloat();
+        mcc = source.readInt();
+        mnc = source.readInt();
+        touchscreen = source.readInt();
+        keyboard = source.readInt();
+        keyboardHidden = source.readInt();
+        hardKeyboardHidden = source.readInt();
+        navigation = source.readInt();
+        navigationHidden = source.readInt();
+        orientation = source.readInt();
+        screenLayout = source.readInt();
+        colorMode = source.readInt();
+        uiMode = source.readInt();
+        screenWidthDp = source.readInt();
+        screenHeightDp = source.readInt();
+        smallestScreenWidthDp = source.readInt();
+        densityDpi = source.readInt();
+        compatScreenWidthDp = source.readInt();
+        compatScreenHeightDp = source.readInt();
+        compatSmallestScreenWidthDp = source.readInt();
+        assetsSeq = source.readInt();
+        seq = source.readInt();
+        fontWeightAdjustment = source.readInt();
+        String tag = source.readString();
+        locale = tag == null ? null : java.util.Locale.forLanguageTag(tag);
+        mLocaleList = locale == null ? LocaleList.getEmptyLocaleList() : new LocaleList(locale);
     }
 
     public static final @android.annotation.NonNull Parcelable.Creator<Configuration> CREATOR
             = new Parcelable.Creator<Configuration>() {
         public Configuration createFromParcel(Parcel source) {
-            throw new RuntimeException("Stub!");
-        }
+            Configuration c = new Configuration();
+            c.readFromParcel(source);
+            return c;
+    }
 
         public Configuration[] newArray(int size) {
-            throw new RuntimeException("Stub!");
-        }
+            return new Configuration[size];
+    }
     };
 
 
@@ -984,7 +1103,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return true if night mode is active and false otherwise
      */
     public boolean isNightModeActive() {
-        throw new RuntimeException("Stub!");
+        return (uiMode & UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES;
     }
 
     public int compareTo(Configuration that) {
@@ -1059,15 +1178,40 @@ public final class Configuration implements Parcelable, Comparable<Configuration
     }
 
     public boolean equals(Configuration that) {
-        throw new RuntimeException("Stub!");
+        if (that == null) return false;
+        if (that == this) return true;
+        return compareTo(that) == 0;
     }
 
     public boolean equals(@Nullable Object that) {
-        throw new RuntimeException("Stub!");
+        return that instanceof Configuration c && equals(c);
     }
 
     public int hashCode() {
-        throw new RuntimeException("Stub!");
+        int result = 17;
+        result = 31 * result + Float.floatToIntBits(fontScale);
+        result = 31 * result + mcc;
+        result = 31 * result + mnc;
+        result = 31 * result + touchscreen;
+        result = 31 * result + keyboard;
+        result = 31 * result + keyboardHidden;
+        result = 31 * result + hardKeyboardHidden;
+        result = 31 * result + navigation;
+        result = 31 * result + navigationHidden;
+        result = 31 * result + orientation;
+        result = 31 * result + screenLayout;
+        result = 31 * result + colorMode;
+        result = 31 * result + uiMode;
+        result = 31 * result + screenWidthDp;
+        result = 31 * result + screenHeightDp;
+        result = 31 * result + smallestScreenWidthDp;
+        result = 31 * result + densityDpi;
+        result = 31 * result + compatScreenWidthDp;
+        result = 31 * result + compatScreenHeightDp;
+        result = 31 * result + compatSmallestScreenWidthDp;
+        result = 31 * result + fontWeightAdjustment;
+        result = 31 * result + (locale == null ? 0 : locale.hashCode());
+        return result;
     }
 
     /**
@@ -1080,7 +1224,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return The preferred grammatical gender.
      */
     public int getGrammaticalGender() {
-        throw new RuntimeException("Stub!");
+        return 0;
     }
 
     /**
@@ -1090,7 +1234,8 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return The locale list.
      */
     public @NonNull LocaleList getLocales() {
-        throw new RuntimeException("Stub!");
+        fixUpLocaleList();
+        return mLocaleList;
     }
 
     /**
@@ -1105,7 +1250,8 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @param locales The locale list. If null, an empty LocaleList will be assigned.
      */
     public void setLocales(@Nullable LocaleList locales) {
-        throw new RuntimeException("Stub!");
+        mLocaleList = locales == null ? LocaleList.getEmptyLocaleList() : locales;
+        locale = mLocaleList.isEmpty() ? null : mLocaleList.get(0);
     }
 
     /**
@@ -1121,7 +1267,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @param loc The locale. Can be null.
      */
     public void setLocale(@Nullable Locale loc) {
-        throw new RuntimeException("Stub!");
+        setLocales(loc == null ? LocaleList.getEmptyLocaleList() : new LocaleList(loc));
     }
 
     /**
@@ -1132,7 +1278,8 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * is {@link #SCREENLAYOUT_LAYOUTDIR_RTL}, otherwise {@link View#LAYOUT_DIRECTION_LTR}.
      */
     public int getLayoutDirection() {
-        throw new RuntimeException("Stub!");
+        Locale l = locale != null ? locale : Locale.getDefault();
+        return java.awt.ComponentOrientation.getOrientation(l).isLeftToRight() ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL;
     }
 
     /**
@@ -1146,7 +1293,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @see View#LAYOUT_DIRECTION_RTL
      */
     public void setLayoutDirection(Locale loc) {
-        throw new RuntimeException("Stub!");
+
     }
 
     private static int getScreenLayoutNoDirection(int screenLayout) {
@@ -1160,7 +1307,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return true if the screen is rounded, false otherwise
      */
     public boolean isScreenRound() {
-        throw new RuntimeException("Stub!");
+        return false;
     }
 
     /**
@@ -1175,7 +1322,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * is supported, false otherwise
      */
     public boolean isScreenWideColorGamut() {
-        throw new RuntimeException("Stub!");
+        return false;
     }
 
     /**
@@ -1184,7 +1331,7 @@ public final class Configuration implements Parcelable, Comparable<Configuration
      * @return true if the screen has a high dynamic range, false otherwise
      */
     public boolean isScreenHdr() {
-        throw new RuntimeException("Stub!");
+        return false;
     }
 
     /**
@@ -1199,6 +1346,26 @@ public final class Configuration implements Parcelable, Comparable<Configuration
     @NonNull
     public static Configuration generateDelta(
             @NonNull Configuration base, @NonNull Configuration change) {
-        throw new RuntimeException("Stub!");
+        Configuration delta = new Configuration();
+        if (base.fontScale != change.fontScale) delta.fontScale = change.fontScale;
+        if (base.mcc != change.mcc) delta.mcc = change.mcc;
+        if (base.mnc != change.mnc) delta.mnc = change.mnc;
+        if (change.locale != null && !change.locale.equals(base.locale)) delta.setLocale(change.locale);
+        if (base.touchscreen != change.touchscreen) delta.touchscreen = change.touchscreen;
+        if (base.keyboard != change.keyboard) delta.keyboard = change.keyboard;
+        if (base.keyboardHidden != change.keyboardHidden) delta.keyboardHidden = change.keyboardHidden;
+        if (base.navigation != change.navigation) delta.navigation = change.navigation;
+        if (base.navigationHidden != change.navigationHidden) delta.navigationHidden = change.navigationHidden;
+        if (base.hardKeyboardHidden != change.hardKeyboardHidden) delta.hardKeyboardHidden = change.hardKeyboardHidden;
+        if (base.orientation != change.orientation) delta.orientation = change.orientation;
+        if (base.screenLayout != change.screenLayout) delta.screenLayout = change.screenLayout;
+        if (base.colorMode != change.colorMode) delta.colorMode = change.colorMode;
+        if (base.uiMode != change.uiMode) delta.uiMode = change.uiMode;
+        if (base.screenWidthDp != change.screenWidthDp) delta.screenWidthDp = change.screenWidthDp;
+        if (base.screenHeightDp != change.screenHeightDp) delta.screenHeightDp = change.screenHeightDp;
+        if (base.smallestScreenWidthDp != change.smallestScreenWidthDp) delta.smallestScreenWidthDp = change.smallestScreenWidthDp;
+        if (base.densityDpi != change.densityDpi) delta.densityDpi = change.densityDpi;
+        if (base.fontWeightAdjustment != change.fontWeightAdjustment) delta.fontWeightAdjustment = change.fontWeightAdjustment;
+        return delta;
     }
 }

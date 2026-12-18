@@ -42,3 +42,4 @@ android.text.style.BackgroundColorSpan
 android.text.style.URLSpan
 android.text.style.StrikethroughSpan
 android.text.style.RelativeSizeSpan
+android.os.LocaleList
