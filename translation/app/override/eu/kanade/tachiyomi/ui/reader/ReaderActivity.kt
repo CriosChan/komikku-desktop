@@ -82,6 +82,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
@@ -116,7 +117,17 @@ class ReaderActivity internal constructor(
     }
 
     fun requestPreloadChapter(chapter: ReaderChapter) {
-        scope.launchIO { viewModel.preload(chapter) }
+        scope.launchIO {
+            val wasLoaded = chapter.state is ReaderChapter.State.Loaded
+            viewModel.preload(chapter)
+            // The view model announces it with a trySend on a rendezvous channel, lost when the collector is busy
+            // (a local chapter loads within the same frame as PageChanged): refresh the viewer ourselves.
+            if (!wasLoaded && chapter.state is ReaderChapter.State.Loaded) {
+                withUIContext {
+                    viewModel.state.value.viewerChapters?.let { viewModel.state.value.viewer?.setChapters(it) }
+                }
+            }
+        }
     }
 
     fun toggleMenu() = viewModel.showMenus(!viewModel.state.value.menuVisible)
