@@ -22,3 +22,9 @@ dependencies {
     api("androidx.activity:activity:1.13.0")
     api("io.coil-kt.coil3:coil:${libs.versions.coil.get()}")
 }
+
+// Native file/folder pickers through the XDG desktop portal (D-Bus): the desktop's own dialog, also in a flatpak
+dependencies {
+    implementation("com.github.hypfvieh:dbus-java-core:5.1.1")
+    implementation("com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.1.1")
+}

@@ -18,7 +18,7 @@ import javax.swing.SwingUtilities
 
 /**
  * Desktop version of rememberLauncherForActivityResult: the system pickers Komikku launches (open/create a file,
- * pick a folder) become native file dialogs; permission requests are granted (nothing to ask on a desktop).
+ * pick a folder) become the desktop's file dialogs (XDG portal, else AWT/Swing); permission requests are granted (nothing to ask on a desktop).
  */
 @Composable
 fun <I, O> rememberLauncherForActivityResult(
@@ -62,8 +62,13 @@ object DesktopPickers {
     }
 
     private fun openFile(mimeTypes: List<String>?): Uri? {
-        val dialog = FileDialog(null as Frame?, null, FileDialog.LOAD)
         val extensions = mimeTypes.orEmpty().flatMap(::extensionsOf)
+        when (val portal = XdgFileChooser.openFile("Komikku", extensions)) {
+            is XdgFileChooser.Picked -> return Uri.fromFile(portal.files.first())
+            XdgFileChooser.Cancelled -> return null
+            XdgFileChooser.Unavailable -> Unit
+        }
+        val dialog = FileDialog(null as Frame?, null, FileDialog.LOAD)
         if (extensions.isNotEmpty()) dialog.setFilenameFilter { _, name -> extensions.any { name.endsWith(".$it", true) } }
         dialog.isVisible = true
         return dialog.file?.let { Uri.fromFile(File(dialog.directory, it)) }
@@ -74,6 +79,11 @@ object DesktopPickers {
 
     /** "Save as" dialog: the chosen file (not created), or null if cancelled. */
     fun saveAs(suggestedName: String?): File? {
+        when (val portal = XdgFileChooser.saveFile("Komikku", suggestedName)) {
+            is XdgFileChooser.Picked -> return portal.files.first()
+            XdgFileChooser.Cancelled -> return null
+            XdgFileChooser.Unavailable -> Unit
+        }
         val dialog = FileDialog(null as Frame?, null, FileDialog.SAVE)
         dialog.file = suggestedName
         dialog.isVisible = true
@@ -81,11 +91,17 @@ object DesktopPickers {
     }
 
     private fun pickFolder(): Uri? {
+        when (val portal = XdgFileChooser.pickFolder("Komikku")) {
+            is XdgFileChooser.Picked -> return Uri.fromFile(portal.files.first())
+            XdgFileChooser.Cancelled -> return null
+            XdgFileChooser.Unavailable -> Unit
+        }
         val chooser = JFileChooser().apply { fileSelectionMode = JFileChooser.DIRECTORIES_ONLY }
         return if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) Uri.fromFile(chooser.selectedFile) else null
     }
 
     private fun extensionsOf(mime: String): List<String> = when {
+        mime == "image/*" -> listOf("jpg", "jpeg", "png", "webp", "gif", "avif", "jxl", "heif", "heic", "bmp")
         mime.endsWith("/*") || mime == "*/*" -> emptyList()
         mime.contains("gzip") -> listOf("tachibk", "proto.gz", "gz")
         mime.contains("zip") -> listOf("zip", "cbz")
