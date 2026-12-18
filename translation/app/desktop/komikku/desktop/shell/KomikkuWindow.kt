@@ -142,7 +142,7 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
                 DesktopActivities.window = window
                 ProvideAndroidLocals {
                     DesktopTheme {
-                        MainContent(crash = DesktopWindowCrash.crash)
+                        KeyNavigationRoot { MainContent(crash = DesktopWindowCrash.crash) }
                     }
                 }
             }
@@ -183,6 +183,9 @@ private fun MainContent(crash: Throwable?) {
                 navigator.push(OnboardingScreen())
             }
         }
+        // Back (Esc, gamepad B): Voyager only handles it on Android. Registered before the screens' own handlers,
+        // which therefore get it first (selection mode, search…).
+        androidx.activity.compose.BackHandler(enabled = navigator.canPop) { navigator.pop() }
         Scaffold(
             topBar = {
                 AppStateBanners(

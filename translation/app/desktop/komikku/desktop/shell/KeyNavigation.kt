@@ -1,0 +1,153 @@
+package komikku.desktop.shell
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusTargetModifierNode
+import androidx.compose.ui.focus.Focusability
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.getFocusedRect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * Keyboard (and gamepad, see [DesktopGamepad]) navigation of Komikku's screens, which are made for touch:
+ * - the arrows move the focus in 2D when the focused element doesn't use them (text fields, reader keep theirs);
+ * - Enter / Space activate the focused element (Compose's clickable), Esc goes back (the window's BackHandler);
+ * - a ring shows the focused element while the keyboard is in use, not after a mouse click.
+ */
+object KeyNav {
+    /** True after a key press, false after a pointer press. */
+    var keyboardMode by mutableStateOf(false)
+        internal set
+
+    fun direction(event: KeyEvent): FocusDirection? {
+        if (event.type != KeyEventType.KeyDown || event.isAltPressed || event.isCtrlPressed || event.isMetaPressed ||
+            event.isShiftPressed
+        ) {
+            return null
+        }
+        return when (event.key) {
+            Key.DirectionUp -> FocusDirection.Up
+            Key.DirectionDown -> FocusDirection.Down
+            Key.DirectionLeft -> FocusDirection.Left
+            Key.DirectionRight -> FocusDirection.Right
+            else -> null
+        }
+    }
+}
+
+/** Arrow-key focus moves and the focus ring over [content] (the main window). */
+@Composable
+fun KeyNavigationRoot(content: @Composable () -> Unit) {
+    val focusManager = LocalFocusManager.current
+    val root = remember { FocusRequester() }
+    var hasFocus by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.type == PointerEventType.Press) KeyNav.keyboardMode = false
+                    }
+                }
+            }
+            .onPreviewKeyEvent {
+                if (it.type == KeyEventType.KeyDown && it.key != Key.Escape) KeyNav.keyboardMode = true
+                false
+            }
+            .focusRequester(root)
+            .onFocusChanged { hasFocus = it.hasFocus }
+            .onKeyEvent { event ->
+                // Only keys nothing focused consumed
+                val direction = KeyNav.direction(event) ?: return@onKeyEvent false
+                // moveFocus() needs a starting point: the first press enters the first focusable element
+                if (!hasFocus) root.requestFocus(FocusDirection.Enter) else focusManager.moveFocus(direction)
+            }
+            .focusRing(MaterialTheme.colorScheme.primary),
+    ) {
+        content()
+    }
+}
+
+/**
+ * Focus group drawing a ring over its focused element while navigating with the keyboard: Material's own focus
+ * state layer is too faint to be seen from a couch.
+ */
+private fun Modifier.focusRing(color: Color): Modifier = this then FocusRingElement(color)
+
+private data class FocusRingElement(val color: Color) : ModifierNodeElement<FocusRingNode>() {
+    override fun create() = FocusRingNode(color)
+
+    override fun update(node: FocusRingNode) {
+        node.color = color
+        node.invalidateDraw()
+    }
+}
+
+private class FocusRingNode(var color: Color) : DelegatingNode(), DrawModifierNode {
+    // A focus group (like Modifier.focusGroup()), which can tell where its focused descendant is
+    private val target = delegate(FocusTargetModifierNode(Focusability.Never))
+    private var rect: Rect? = null
+
+    override fun onAttach() {
+        // Polled: nothing notifies of focus moves inside the group nor of the focused element scrolling. Cheap, and
+        // it only redraws when the ring has to move.
+        coroutineScope.launch {
+            while (true) {
+                val r = if (KeyNav.keyboardMode) target.getFocusedRect() else null
+                if (r != rect) {
+                    rect = r
+                    invalidateDraw()
+                }
+                delay(40)
+            }
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        val r = rect ?: return
+        // Nothing to point at for a screen-sized focus target (the reader's key handler)
+        if (r.isEmpty || r.width * r.height > size.width * size.height * 0.8f) return
+        val stroke = 3.dp.toPx()
+        val corner = CornerRadius(10.dp.toPx())
+        val ring = r.inflate(stroke / 2)
+        drawRoundRect(color.copy(alpha = 0.16f), ring.topLeft, ring.size, corner)
+        drawRoundRect(color, ring.topLeft, ring.size, corner, style = Stroke(stroke))
+    }
+}
