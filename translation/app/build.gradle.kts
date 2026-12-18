@@ -1,4 +1,6 @@
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.attributes.Attribute
+import java.time.Instant
 
 // Komikku's app module on the desktop: the same screens, ScreenModels, DI and services, compiled for the JVM.
 // Android entry points (Activities, Application, workers…) are replaced by translation/app/override.
@@ -7,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose)
+    alias(libs.plugins.aboutLibraries)
     id("komikku.module")
 }
 
@@ -119,6 +122,16 @@ val generateAppR by tasks.registering(GenerateAndroidR::class) {
     sourceDir.set(generatedJava.map { it.dir("app") })
     resourceDir.set(generatedRes.map { it.dir("app") })
 }
+// The desktop repository's last commit (the About screen shows its date); fixed values without git (source archive)
+fun git(vararg args: String): String? =
+    runCatching {
+        providers.exec {
+            commandLine("git", *args)
+            workingDir = rootDir
+        }.standardOutput.asText.get().trim().ifEmpty { null }
+    }.getOrNull()
+val buildTime = git("log", "-1", "--format=%ct")?.toLongOrNull()
+    ?.let { Instant.ofEpochSecond(it).toString() } ?: "2026-01-01T00:00:00Z"
 val generateBuildConfig by tasks.registering(GenerateBuildConfig::class) {
     packageName.set("eu.kanade.tachiyomi")
     fields.putAll(
@@ -128,9 +141,9 @@ val generateBuildConfig by tasks.registering(GenerateBuildConfig::class) {
             "DEBUG" to "boolean false",
             "VERSION_CODE" to "int 82",
             "VERSION_NAME" to "String \"1.14.2\"",
-            "COMMIT_COUNT" to "String \"0\"",
-            "COMMIT_SHA" to "String \"desktop\"",
-            "BUILD_TIME" to "String \"2026-01-01T00:00:00Z\"",
+            "COMMIT_COUNT" to "String \"${git("rev-list", "--count", "HEAD") ?: "0"}\"",
+            "COMMIT_SHA" to "String \"${git("rev-parse", "--short", "HEAD") ?: "desktop"}\"",
+            "BUILD_TIME" to "String \"$buildTime\"",
             "TELEMETRY_INCLUDED" to "boolean false",
             "UPDATER_ENABLED" to "boolean false",
         ),
@@ -290,3 +303,33 @@ configurations.configureEach {
         substitute(module("androidx.sqlite:sqlite-jvm")).using(module("androidx.sqlite:sqlite-android:2.7.0"))
     }
 }
+
+
+// Open source licenses screen: the AboutLibraries JSON (res/raw on Android) as a classpath resource. The plugin
+// reads a configuration of its own: runtimeClasspath asks for artifactType=jar (AAR transform), which the plugin
+// copies onto its POM lookups.
+val aboutLibs by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    extendsFrom(configurations.implementation.get(), configurations.runtimeOnly.get())
+    attributes {
+        configurations.runtimeClasspath.get().attributes.let { source ->
+            source.keySet().filter { it != ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE }.forEach {
+                @Suppress("UNCHECKED_CAST")
+                attribute(it as Attribute<Any>, source.getAttribute(it)!!)
+            }
+        }
+    }
+}
+val aboutLibrariesDir = layout.buildDirectory.dir("generated/aboutLibraries")
+aboutLibraries {
+    collect {
+        all.set(true)
+        filterVariants.add("aboutLibs")
+    }
+    export {
+        outputFile.set(aboutLibrariesDir.map { it.file("aboutlibraries.json") })
+    }
+}
+sourceSets.main { resources.srcDir(aboutLibrariesDir) }
+tasks.named("processResources") { dependsOn("exportLibraryDefinitions") }
