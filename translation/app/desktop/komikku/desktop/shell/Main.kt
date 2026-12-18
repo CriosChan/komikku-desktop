@@ -1,5 +1,6 @@
 package komikku.desktop.shell
 
+import uy.kohesive.injekt.api.get
 import android.app.Application
 import android.os.Looper
 import androidx.compose.ui.window.application
@@ -90,6 +91,12 @@ fun bootstrap(dataRoot: File) {
         }
     }
     started.get()
+    // No Google Drive sync on the desktop (see SettingsDataScreen.kt.patch): a choice restored from an Android
+    // backup falls back to off
+    val syncPreferences: eu.kanade.domain.sync.SyncPreferences = uy.kohesive.injekt.Injekt.get()
+    if (syncPreferences.syncService.get() == eu.kanade.tachiyomi.data.sync.SyncManager.SyncService.GOOGLE_DRIVE.value) {
+        syncPreferences.syncService.set(eu.kanade.tachiyomi.data.sync.SyncManager.SyncService.NONE.value)
+    }
 }
 
 fun main() {

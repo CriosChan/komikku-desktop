@@ -8,3 +8,13 @@
  import eu.kanade.domain.sync.SyncPreferences
  import eu.kanade.presentation.more.settings.Preference
  import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen.PasswordDialog
+@@ -561,7 +562,8 @@
+                         entries = persistentMapOf(
+                             SyncManager.SyncService.NONE.value to stringResource(MR.strings.off),
+                             SyncManager.SyncService.SYNCYOMI.value to stringResource(SYMR.strings.syncyomi),
+-                            SyncManager.SyncService.GOOGLE_DRIVE.value to stringResource(SYMR.strings.google_drive),
++                            // desktop: pas de Google Drive (Google refuse la connexion depuis un navigateur intégré,
++                            // et la redirection eu.kanade.google.oauth n'existe que sur Android)
+                             // KMK -->
+                             SyncManager.SyncService.WEB_DAV.value to stringResource(KMR.strings.web_dav),
+                             // KMK <--
