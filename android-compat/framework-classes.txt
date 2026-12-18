@@ -32,3 +32,13 @@ android.util.Pair
 android.util.Range
 android.util.Size
 android.util.SizeF
+android.text.style.CharacterStyle
+android.text.style.MetricAffectingSpan
+android.text.style.ClickableSpan
+android.text.style.StyleSpan
+android.text.style.UnderlineSpan
+android.text.style.ForegroundColorSpan
+android.text.style.BackgroundColorSpan
+android.text.style.URLSpan
+android.text.style.StrikethroughSpan
+android.text.style.RelativeSizeSpan
