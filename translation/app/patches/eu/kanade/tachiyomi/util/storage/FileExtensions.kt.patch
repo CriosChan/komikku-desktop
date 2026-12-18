@@ -1,0 +1,12 @@
+--- a/eu/kanade/tachiyomi/util/storage/FileExtensions.kt
++++ b/eu/kanade/tachiyomi/util/storage/FileExtensions.kt
+@@ -15,7 +15,8 @@
+  * @param context context of application
+  */
+ fun File.getUriCompat(context: Context): Uri {
+-    return FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".provider", this)
++    // desktop: no manifest-declared FileProvider, and no need for one: a plain file:// Uri
++    return Uri.fromFile(this)
+ }
+ 
+ /**

@@ -1,15 +1,21 @@
 package komikku.desktop.shell
 
 import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.DesktopPickers
+import eu.kanade.tachiyomi.util.system.toast
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.i18n.MR
 import java.awt.Desktop
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import java.io.File
 import java.net.URI
+import javax.swing.SwingUtilities
 
 /**
  * Maps the activities Komikku starts with an Intent to what the desktop shows: screens pushed on the main navigator,
@@ -35,11 +41,8 @@ object DesktopActivities {
             component == WebViewActivity::class.java.name -> {
                 intent.getStringExtra("url_key")?.let(::browse)
             }
-            intent.action == Intent.ACTION_VIEW && intent.data != null -> browse(intent.data.toString())
-            intent.action == Intent.ACTION_SEND -> {
-                val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.getStringExtra(Intent.EXTRA_STREAM)
-                if (text != null) copy(text)
-            }
+            intent.action == Intent.ACTION_VIEW && intent.data != null -> view(intent.data!!)
+            intent.action == Intent.ACTION_SEND -> share(intent)
             else -> logcat(LogPriority.WARN) { "No desktop handler for $intent" }
         }
     }
@@ -51,7 +54,56 @@ object DesktopActivities {
         ReaderLauncher.open(mangaId, chapterId, page)
     }
 
+    /** -Dkomikku.desktop.noExternal: never hand anything to the desktop (tests on a virtual display). */
+    val noExternal = System.getProperty("komikku.desktop.noExternal") != null
+
+    /** ACTION_VIEW: local files open in their default application, the rest in the browser. */
+    private fun view(uri: Uri) {
+        if (uri.scheme == "file") {
+            val file = File(uri.path ?: return)
+            if (noExternal) {
+                logcat { "noExternal: would open $file" }
+                return
+            }
+            runCatching { Desktop.getDesktop().open(file) }
+                .onFailure { runCatching { ProcessBuilder("xdg-open", file.path).start() } }
+        } else {
+            browse(uri.toString())
+        }
+    }
+
+    /**
+     * ACTION_SEND: a shared file (crash logs, backup, saved page…) is offered to "save as"; shared text (links…)
+     * goes to the clipboard.
+     */
+    private fun share(intent: Intent) {
+        @Suppress("DEPRECATION")
+        val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        if (stream != null) {
+            SwingUtilities.invokeLater { saveCopy(stream) }
+            return
+        }
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        copy(text)
+        app.toast(MR.strings.copied_to_clipboard_plain)
+    }
+
+    private fun saveCopy(uri: Uri) {
+        val name = (uri.lastPathSegment ?: "komikku").substringAfterLast('/')
+        val target = DesktopPickers.saveAs(name) ?: return
+        runCatching {
+            val input = if (uri.scheme == "file") File(uri.path!!).inputStream() else app.contentResolver.openInputStream(uri)!!
+            input.use { src -> target.outputStream().use { src.copyTo(it) } }
+        }.onSuccess {
+            app.toast(target.path)
+        }.onFailure { logcat(LogPriority.ERROR, it) { "Can't save $uri" } }
+    }
+
     fun browse(url: String) {
+        if (noExternal) {
+            logcat { "noExternal: would browse $url" }
+            return
+        }
         runCatching { Desktop.getDesktop().browse(URI(url)) }
             .onFailure { e ->
                 // xdg-open fallback (Desktop.browse isn't supported on some Linux desktops)

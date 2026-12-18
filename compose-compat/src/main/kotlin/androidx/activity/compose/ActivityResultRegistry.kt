@@ -48,8 +48,8 @@ class ManagedActivityResultLauncher<I, O> internal constructor(
     override fun unregister() = Unit
 }
 
-internal object DesktopPickers {
-    fun run(contract: ActivityResultContract<*, *>, input: Any?): Any? = when (contract) {
+object DesktopPickers {
+    internal fun run(contract: ActivityResultContract<*, *>, input: Any?): Any? = when (contract) {
         is ActivityResultContracts.RequestPermission -> true
         is ActivityResultContracts.RequestMultiplePermissions ->
             (input as Array<*>).associate { it as String to true }
@@ -69,12 +69,15 @@ internal object DesktopPickers {
         return dialog.file?.let { Uri.fromFile(File(dialog.directory, it)) }
     }
 
-    private fun saveFile(suggestedName: String?): Uri? {
+    // Like the system picker, CreateDocument creates the (empty) document
+    private fun saveFile(suggestedName: String?): Uri? = saveAs(suggestedName)?.apply { createNewFile() }?.let(Uri::fromFile)
+
+    /** "Save as" dialog: the chosen file (not created), or null if cancelled. */
+    fun saveAs(suggestedName: String?): File? {
         val dialog = FileDialog(null as Frame?, null, FileDialog.SAVE)
         dialog.file = suggestedName
         dialog.isVisible = true
-        // Like the system picker, CreateDocument creates the (empty) document
-        return dialog.file?.let { name -> Uri.fromFile(File(dialog.directory, name).apply { createNewFile() }) }
+        return dialog.file?.let { File(dialog.directory, it) }
     }
 
     private fun pickFolder(): Uri? {

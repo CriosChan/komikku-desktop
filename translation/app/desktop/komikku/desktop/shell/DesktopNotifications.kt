@@ -103,6 +103,7 @@ object DesktopNotifications {
     }
 
     private fun systemNotification(title: String, text: String) {
+        if (DesktopActivities.noExternal) return
         val command = notifySend ?: return
         runCatching { ProcessBuilder(command, "-a", "Komikku", title, text).start() }
             .onFailure { logcat(LogPriority.WARN, it) { "notify-send failed" } }
