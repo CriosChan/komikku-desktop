@@ -209,6 +209,21 @@ dependencies {
     implementation("cafe.adriel.voyager:voyager-transitions:1.1.0-beta03")
     implementation("com.mohamedrejeb.richeditor:richeditor-compose:1.0.0-rc13")
     implementation("com.mikepenz:aboutlibraries-compose-m3:13.2.1")
+
+    // Native gamepad (SDL3). Packages are built on their own OS/arch: only ship that platform's natives.
+    implementation(libs.lwjgl.core)
+    implementation(libs.lwjgl.sdl)
+    val lwjglNatives = run {
+        val os = System.getProperty("os.name").lowercase()
+        val arm = System.getProperty("os.arch") in setOf("aarch64", "arm64")
+        when {
+            os.startsWith("win") -> if (arm) "natives-windows-arm64" else "natives-windows"
+            os.startsWith("mac") -> if (arm) "natives-macos-arm64" else "natives-macos"
+            else -> if (arm) "natives-linux-arm64" else "natives-linux"
+        }
+    }
+    runtimeOnly(variantOf(libs.lwjgl.core) { classifier(lwjglNatives) })
+    runtimeOnly(variantOf(libs.lwjgl.sdl) { classifier(lwjglNatives) })
     implementation("io.github.fornewid:material-motion-compose-core:2.0.1")
     implementation("me.saket.swipe:swipe:1.3.0")
     implementation("io.woong.compose.grid:grid:1.2.2")

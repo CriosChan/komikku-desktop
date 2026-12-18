@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -140,6 +141,11 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
                 },
             ) {
                 DesktopActivities.window = window
+                val gamepad by remember { DesktopGamepad.enabled.changes() }.collectAsStateCompose(DesktopGamepad.enabled.get())
+                DisposableEffect(window, gamepad) {
+                    if (gamepad) DesktopGamepad.start(window)
+                    onDispose { DesktopGamepad.stop() }
+                }
                 ProvideAndroidLocals {
                     DesktopTheme {
                         KeyNavigationRoot { MainContent(crash = DesktopWindowCrash.crash) }

@@ -1,6 +1,6 @@
 --- a/eu/kanade/presentation/more/settings/screen/SettingsAdvancedScreen.kt
 +++ b/eu/kanade/presentation/more/settings/screen/SettingsAdvancedScreen.kt
-@@ -155,35 +155,7 @@
+@@ -155,36 +155,10 @@
                  title = stringResource(MR.strings.pref_onboarding_guide),
                  onClick = { navigator.push(OnboardingScreen()) },
              ),
@@ -35,9 +35,12 @@
 -            getBackgroundActivityGroup(),
 +            // desktop: notifications, mise à jour d'APK et arrière-plan android retirés
              getDataGroup(),
++            // desktop: native gamepad on/off
++            komikku.desktop.shell.DesktopGamepad.settingsGroup(),
              getNetworkGroup(networkPreferences = networkPreferences),
              getLibraryGroup(libraryPreferences = libraryPreferences),
-@@ -813,55 +785,7 @@
+             // SY -->
+@@ -813,55 +787,7 @@
                      title = stringResource(SYMR.strings.log_level),
                      subtitle = stringResource(SYMR.strings.log_level_summary),
                  ),
