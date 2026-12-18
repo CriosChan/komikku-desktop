@@ -267,6 +267,7 @@ dependencies {
 
 // --- Desktop shell: entry point, window and the routing of Android intents (translation/app/desktop) ---
 kotlin.sourceSets.named("main") { kotlin.srcDir(rootProject.file("translation/app/desktop")) }
+sourceSets.main { resources.srcDir(rootProject.file("translation/app/desktop-resources")) }
 
 compose.desktop {
     application {

@@ -92,6 +92,10 @@ fun bootstrap(dataRoot: File) {
 
 fun main() {
     val dataRoot = File(System.getProperty("komikku.desktop.rootDir") ?: AppDirs { appName = "Komikku" }.getUserDataDir())
+    // Before anything logs: logback writes <data>/logs/komikku.log
+    if (System.getProperty("komikku.desktop.logDir") == null) {
+        System.setProperty("komikku.desktop.logDir", File(dataRoot, "logs").path)
+    }
     bootstrap(dataRoot)
     application {
         KomikkuWindow(onCloseRequest = ::exitApplication)
