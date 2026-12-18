@@ -417,13 +417,13 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
 private const val ACTION_DISABLE_INCOGNITO_MODE = "tachi.action.DISABLE_INCOGNITO_MODE"
 
-/** logcat → stderr (Android: AndroidLogcatLogger). */
+/** logcat → android.util.Log → logback: console + <data>/logs/komikku.log (Android: AndroidLogcatLogger). */
 private class ConsoleLogcatLogger(private val minPriority: LogPriority) : LogcatLogger {
     override fun isLoggable(priority: LogPriority) = priority.priorityInt >= minPriority.priorityInt
 
     override fun isLoggable(priority: LogPriority, tag: String) = isLoggable(priority)
 
     override fun log(priority: LogPriority, tag: String, message: String) {
-        System.err.println("${priority.name.first()}/$tag: $message")
+        android.util.Log.println(priority.priorityInt, tag, message) // same values as android.util.Log
     }
 }
