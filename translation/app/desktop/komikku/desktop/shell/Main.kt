@@ -65,6 +65,8 @@ fun bootstrap(dataRoot: File) {
             SwingUtilities.isEventDispatchThread() || android.os.Looper.getMainLooper()?.isCurrentThread == true
     })
     app = App()
+    // Coil only asks the Application for its ImageLoader.Factory on Android: register Komikku's (cover fetchers…)
+    coil3.SingletonImageLoader.setSafe { app.newImageLoader(app) }
     startKoin {
         modules(
             module { single<Application> { app } },

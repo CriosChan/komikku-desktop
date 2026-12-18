@@ -266,7 +266,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
             crossfade((300 * this@App.animatorDurationScale).toInt())
             // KMK -->
-            if (EHLogLevel.isExtraLogging()) logger(DebugLogger())
+            if (EHLogLevel.isExtraLogging() || System.getProperty("komikku.desktop.debugCoil") != null) logger(DebugLogger())
             // KMK <--
 
             // Coil spawns a new thread for every image load by default
