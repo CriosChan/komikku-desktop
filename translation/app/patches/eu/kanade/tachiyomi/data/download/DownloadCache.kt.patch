@@ -1,0 +1,24 @@
+--- a/eu/kanade/tachiyomi/data/download/DownloadCache.kt
++++ b/eu/kanade/tachiyomi/data/download/DownloadCache.kt
+@@ -380,8 +380,10 @@
+     }
+ 
+     fun invalidateCache() {
++        // desktop: cancel first — the cancelled job's completion handler sets lastRenew, which would skip the
++        // renewal below and leave isInitializing (the "Checking downloads" banner) stuck on true
++        renewalJob?.cancel()
+         lastRenew = 0L
+-        renewalJob?.cancel()
+         diskCacheFile.delete()
+         renewCache(
+             // KMK -->
+@@ -392,8 +394,8 @@
+ 
+     // KMK -->
+     fun cleanInvalidDownloads() {
++        renewalJob?.cancel()
+         lastRenew = 0L
+-        renewalJob?.cancel()
+         diskCacheFile.delete()
+         renewCache()
+     }
