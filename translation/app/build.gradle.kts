@@ -1,6 +1,10 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition
 import org.gradle.api.attributes.Attribute
 import java.time.Instant
+import java.util.jar.Attributes
+import java.util.jar.JarOutputStream
+import java.util.jar.Manifest
 
 // Komikku's app module on the desktop: the same screens, ScreenModels, DI and services, compiled for the JVM.
 // Android entry points (Activities, Application, workers…) are replaced by translation/app/override.
@@ -300,13 +304,94 @@ sourceSets.main { resources.srcDir(rootProject.file("translation/app/desktop-res
 compose.desktop {
     application {
         mainClass = "komikku.desktop.shell.MainKt"
+        // Package with the project's toolchain JDK (it has jlink/jpackage) rather than the JDK running Gradle,
+        // which may be a distro build without them.
+        javaHome =
+            javaToolchains
+                .launcherFor {
+                    languageVersion.set(JavaLanguageVersion.of(libs.versions.packagingJdk.get()))
+                    // Distro JDKs often ship without jlink/jpackage: take (or download) a Temurin.
+                    vendor.set(JvmVendorSpec.ADOPTIUM)
+                }
+                .get()
+                .metadata.installationPath.asFile.absolutePath
         jvmArgs += listOf(
+            "-Xms64m",
+            "-XX:+UseSerialGC",
+            "-XX:MaxHeapFreeRatio=30",
+            "-XX:MinHeapFreeRatio=10",
             "-Dfile.encoding=UTF-8",
+            // Native libraries (SQLite, Skia, SDL) and LWJGL's Unsafe use, without JDK 25 warnings.
             "--enable-native-access=ALL-UNNAMED",
             "--sun-misc-unsafe-memory-access=allow",
+            // JCEF (WebView)
             "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
             "--add-opens=java.desktop/java.awt.peer=ALL-UNNAMED",
         )
+        // Packages are built on their own OS, so only open the AWT packages that exist there (no JVM warnings).
+        val hostOs = System.getProperty("os.name").lowercase()
+        jvmArgs +=
+            when {
+                hostOs.startsWith("mac") ->
+                    listOf("--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED", "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED")
+                hostOs.startsWith("win") -> listOf("--add-opens=java.desktop/sun.awt.windows=ALL-UNNAMED")
+                else -> listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
+            }
+
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
+
+        // Same package as the first desktop app (app/): installing this one replaces it.
+        nativeDistributions {
+            // Each format is only built on its own OS (jpackage can't cross-package): see .github/workflows/build.yml
+            targetFormats(
+                TargetFormat.Deb,
+                TargetFormat.Rpm,
+                TargetFormat.Msi,
+                TargetFormat.Exe,
+                TargetFormat.Dmg,
+            )
+            packageName = "komikku-desktop"
+            packageVersion = "1.14.2"
+            description = "Komikku manga reader for desktop"
+            vendor = "Komikku Desktop"
+            licenseFile.set(rootProject.file("LICENSE"))
+            modules(
+                "java.compiler",
+                "java.instrument",
+                "java.management",
+                "java.naming",
+                "java.net.http",
+                "java.prefs",
+                "java.scripting",
+                "java.sql",
+                "jdk.unsupported",
+                "jdk.crypto.ec",
+                "jdk.zipfs",
+                "jdk.accessibility",
+            )
+            linux {
+                iconFile.set(rootProject.file("translation/app/desktop-resources/icon.png"))
+                shortcut = true
+                appCategory = "Graphics"
+                menuGroup = "Graphics"
+            }
+            windows {
+                iconFile.set(rootProject.file("app/icons/icon.ico"))
+                menu = true
+                menuGroup = "Komikku"
+                shortcut = true
+                perUserInstall = true
+                dirChooser = true
+                upgradeUuid = "6f0c3a52-7d1e-4b8a-9a43-2f5f2c1d9e71"
+            }
+            macOS {
+                iconFile.set(rootProject.file("app/icons/icon.icns"))
+                bundleID = "app.komikku.desktop"
+                appCategory = "public.app-category.books"
+            }
+        }
     }
 }
 
@@ -348,3 +433,37 @@ aboutLibraries {
 }
 sourceSets.main { resources.srcDir(aboutLibrariesDir) }
 tasks.named("processResources") { dependsOn("exportLibraryDefinitions") }
+
+// The launcher's .cfg: jpackage lists the jars there alphabetically, while the translation layer needs Gradle's order
+// (its shims — compose-compat, android-compat… — shadow the classes they replace, e.g. androidx.activity.compose),
+// and the launcher crashes (setenv in jvmLauncherStartJvm) on a classpath this long (~340 jars). So the .cfg gets a
+// single small jar whose manifest Class-Path lists the others, in Gradle's order. Every package format is made from
+// this app image, so fixing it here fixes them all.
+tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }.configureEach {
+    val order = configurations.runtimeClasspath.map { cp -> cp.files.map { it.nameWithoutExtension } }
+    val binaries = layout.buildDirectory.dir("compose/binaries")
+    doLast {
+        val names = order.get()
+        binaries.get().asFileTree.matching { include("**/*.cfg") }.forEach { cfg ->
+            val lines = cfg.readLines()
+            val first = lines.indexOfFirst { it.startsWith("app.classpath=") }
+            if (first < 0) return@forEach
+            val (entries, others) = lines.partition { it.startsWith("app.classpath=") }
+            val jars = entries.map { it.substringAfterLast('/') }.filter { it != "classpath.jar" }
+            if (jars.isEmpty()) return@forEach // already done
+            // The main jar (this module) stays first; jar names carry a hash after the version: name-version-hash.jar
+            val main = jars.first { it.startsWith("${project.name}-") }
+            val sorted = listOf(main) + (jars - main).sortedBy { jar ->
+                val base = jar.removeSuffix(".jar").substringBeforeLast('-')
+                names.indexOf(base).let { if (it < 0) Int.MAX_VALUE else it }
+            }
+            val manifest = Manifest().apply {
+                mainAttributes[Attributes.Name.MANIFEST_VERSION] = "1.0"
+                mainAttributes[Attributes.Name.CLASS_PATH] = sorted.joinToString(" ")
+            }
+            JarOutputStream(cfg.resolveSibling("classpath.jar").outputStream(), manifest).close()
+            val classpath = listOf("app.classpath=\$APPDIR/classpath.jar")
+            cfg.writeText((others.take(first) + classpath + others.drop(first)).joinToString("\n", postfix = "\n"))
+        }
+    }
+}

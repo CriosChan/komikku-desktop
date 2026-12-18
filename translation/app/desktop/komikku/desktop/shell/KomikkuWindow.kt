@@ -134,6 +134,7 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
             Window(
                 onCloseRequest = onCloseRequest,
                 title = "Komikku",
+                icon = androidx.compose.ui.res.painterResource("icon.png"),
                 state = windowState,
                 // F5: refresh the current screen (what pull-to-refresh does on a touch screen)
                 onPreviewKeyEvent = { event ->
