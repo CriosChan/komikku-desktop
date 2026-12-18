@@ -438,8 +438,108 @@ public final class Bitmap {
         graphics.dispose();
     }
 
+    private volatile boolean recycled;
+    private int density = DENSITY_NONE;
+    private boolean premultiplied = true;
+    private boolean hasMipMap;
+
+    public static final int DENSITY_NONE = 0;
+
     public void recycle() {
-        // do nothing
+        recycled = true;
+    }
+
+    public boolean isRecycled() {
+        return recycled;
+    }
+
+    public boolean isMutable() {
+        return true;
+    }
+
+    public boolean hasAlpha() {
+        return image.getColorModel().hasAlpha();
+    }
+
+    public void setHasAlpha(boolean hasAlpha) {
+    }
+
+    public boolean isPremultiplied() {
+        return premultiplied;
+    }
+
+    public void setPremultiplied(boolean premultiplied) {
+        this.premultiplied = premultiplied;
+    }
+
+    public boolean hasMipMap() {
+        return hasMipMap;
+    }
+
+    public void setHasMipMap(boolean hasMipMap) {
+        this.hasMipMap = hasMipMap;
+    }
+
+    public int getRowBytes() {
+        return width * 4;
+    }
+
+    public int getByteCount() {
+        return getRowBytes() * height;
+    }
+
+    public int getAllocationByteCount() {
+        return getByteCount();
+    }
+
+    public int getDensity() {
+        return density;
+    }
+
+    public void setDensity(int density) {
+        this.density = density;
+    }
+
+    public int getScaledWidth(int targetDensity) {
+        return density == DENSITY_NONE || targetDensity == DENSITY_NONE ? width : (width * targetDensity + (density >> 1)) / density;
+    }
+
+    public int getScaledHeight(int targetDensity) {
+        return density == DENSITY_NONE || targetDensity == DENSITY_NONE ? height : (height * targetDensity + (density >> 1)) / density;
+    }
+
+    public int getGenerationId() {
+        return System.identityHashCode(image);
+    }
+
+    public void prepareToDraw() {
+    }
+
+    public boolean sameAs(Bitmap other) {
+        if (other == this) return true;
+        if (other == null || other.width != width || other.height != height) return false;
+        int[] a = new int[width * height];
+        int[] b = new int[width * height];
+        image.getRGB(0, 0, width, height, a, 0, width);
+        other.image.getRGB(0, 0, width, height, b, 0, width);
+        return java.util.Arrays.equals(a, b);
+    }
+
+    public static Bitmap createBitmap(int width, int height, Config config, boolean hasAlpha) {
+        return createBitmap(width, height, config);
+    }
+
+    public static Bitmap createScaledBitmap(@NonNull Bitmap src, int dstWidth, int dstHeight, boolean filter) {
+        checkWidthHeight(dstWidth, dstHeight);
+        if (src.width == dstWidth && src.height == dstHeight) return src;
+        BufferedImage out = new BufferedImage(dstWidth, dstHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, filter
+                ? java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                : java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g.drawImage(src.image, 0, 0, dstWidth, dstHeight, null);
+        g.dispose();
+        return new Bitmap(out);
     }
 
     @Nullable

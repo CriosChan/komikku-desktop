@@ -22,3 +22,13 @@ android.app.FeatureFlagsImpl
 android.graphics.RectF
 android.graphics.PointF
 android.graphics.Point
+android.os.AsyncTask
+android.util.SparseBooleanArray
+android.util.SparseLongArray
+android.util.SparseArray
+android.util.LongSparseArray
+android.util.LongArray
+android.util.Pair
+android.util.Range
+android.util.Size
+android.util.SizeF

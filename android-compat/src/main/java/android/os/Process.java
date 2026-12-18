@@ -23,6 +23,8 @@ import kotlin.NotImplementedError;
  * Tools for managing OS processes.
  */
 public class Process {
+    private static final ThreadLocal<Integer> THREAD_PRIORITY = ThreadLocal.withInitial(() -> 0);
+
     private static final String LOG_TAG = "Process";
     /**
      * @hide for internal use only.
@@ -422,7 +424,10 @@ public class Process {
      * Returns elapsed milliseconds of the time this process has run.
      * @return  Returns the number of milliseconds this process has return.
      */
-    public static final native long getElapsedCpuTime();
+    public static final long getElapsedCpuTime() {
+        // desktop: no native process control
+        return java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime();
+    }
     /**
      * Return the {@link SystemClock#elapsedRealtime()} at which this process was started.
      */
@@ -513,14 +518,20 @@ public class Process {
      * none.  If the given string consists of only numbers, it is converted
      * directly to a uid.
      */
-    public static final native int getUidForName(String name);
+    public static final int getUidForName(String name) {
+        // desktop: no native process control
+        return -1;
+    }
     
     /**
      * Returns the GID assigned to a particular user name, or -1 if there is
      * none.  If the given string consists of only numbers, it is converted
      * directly to a gid.
      */
-    public static final native int getGidForName(String name);
+    public static final int getGidForName(String name) {
+        // desktop: no native process control
+        return -1;
+    }
     /**
      * Returns a uid for a currently running process.
      * @param pid the process id
@@ -574,8 +585,10 @@ public class Process {
      * not have permission to modify the given thread, or to use the given
      * priority.
      */
-    public static final native void setThreadPriority(int tid, int priority)
-            throws IllegalArgumentException, SecurityException;
+    public static final void setThreadPriority(int tid, int priority) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        if (tid == myTid()) THREAD_PRIORITY.set(priority);
+    }
     /**
      * Call with 'false' to cause future calls to {@link #setThreadPriority(int)} to
      * throw an exception if passed a background-level thread priority.  This is only
@@ -583,7 +596,10 @@ public class Process {
      *
      * @hide
      */
-    public static final native void setCanSelfBackground(boolean backgroundOk);
+    public static final void setCanSelfBackground(boolean backgroundOk) {
+        // desktop: no native process control
+        
+    }
     /**
      * Sets the scheduling group for a thread.
      * @hide
@@ -601,8 +617,10 @@ public class Process {
      * Does not set cpuset for some historical reason, just calls
      * libcutils::set_sched_policy().
      */
-    public static final native void setThreadGroup(int tid, int group)
-            throws IllegalArgumentException, SecurityException;
+    public static final void setThreadGroup(int tid, int group) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        
+    }
     /**
      * Sets the scheduling group and the corresponding cpuset group
      * @hide
@@ -615,8 +633,10 @@ public class Process {
      * not have permission to modify the given thread, or to use the given
      * priority.
      */
-    public static final native void setThreadGroupAndCpuset(int tid, int group)
-            throws IllegalArgumentException, SecurityException;
+    public static final void setThreadGroupAndCpuset(int tid, int group) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        
+    }
     /**
      * Sets the scheduling group for a process and all child threads
      * @hide
@@ -637,15 +657,19 @@ public class Process {
      *
      * Always sets cpusets.
      */
-    public static final native void setProcessGroup(int pid, int group)
-            throws IllegalArgumentException, SecurityException;
+    public static final void setProcessGroup(int pid, int group) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        
+    }
     /**
      * Return the scheduling group of requested process.
      *
      * @hide
      */
-    public static final native int getProcessGroup(int pid)
-            throws IllegalArgumentException, SecurityException;
+    public static final int getProcessGroup(int pid) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        return 0;
+    }
     /**
      * On some devices, the foreground process may have one or more CPU
      * cores exclusively reserved for it. This method can be used to
@@ -669,7 +693,10 @@ public class Process {
      * CPU cores are exclusively reserved for this process at this point
      * in time.
      */
-    public static final native int[] getExclusiveCores();
+    public static final int[] getExclusiveCores() {
+        // desktop: no native process control
+        return new int[0];
+    }
     /**
      * Set the priority of the calling thread, based on Linux priorities.  See
      * {@link #setThreadPriority(int, int)} for more information.
@@ -685,8 +712,10 @@ public class Process {
      * 
      * @see #setThreadPriority(int, int)
      */
-    public static final native void setThreadPriority(int priority)
-            throws IllegalArgumentException, SecurityException;
+    public static final void setThreadPriority(int priority) throws IllegalArgumentException, SecurityException {
+        // desktop: no native process control
+        THREAD_PRIORITY.set(priority);
+    }
     
     /**
      * Return the current priority of a thread, based on Linux priorities.
@@ -701,8 +730,10 @@ public class Process {
      * @throws IllegalArgumentException Throws IllegalArgumentException if
      * <var>tid</var> does not exist.
      */
-    public static final native int getThreadPriority(int tid)
-            throws IllegalArgumentException;
+    public static final int getThreadPriority(int tid) throws IllegalArgumentException {
+        // desktop: no native process control
+        return tid == myTid() ? THREAD_PRIORITY.get() : THREAD_PRIORITY_DEFAULT;
+    }
     
     /**
      * Return the current scheduling policy of a thread, based on Linux.
@@ -719,8 +750,10 @@ public class Process {
      */
     
     @TestApi
-    public static final native int getThreadScheduler(int tid)
-            throws IllegalArgumentException;
+    public static final int getThreadScheduler(int tid) throws IllegalArgumentException {
+        // desktop: no native process control
+        return 0;
+    }
     /**
      * Set the scheduling policy and priority of a thread, based on Linux.
      *
@@ -736,8 +769,10 @@ public class Process {
      *
      * {@hide}
      */
-    public static final native void setThreadScheduler(int tid, int policy, int priority)
-            throws IllegalArgumentException;
+    public static final void setThreadScheduler(int tid, int policy, int priority) throws IllegalArgumentException {
+        // desktop: no native process control
+        
+    }
     /**
      * Determine whether the current environment supports multiple processes.
      * 
@@ -761,7 +796,10 @@ public class Process {
      *
      * {@hide}
      */
-    public static final native boolean setSwappiness(int pid, boolean is_increased);
+    public static final boolean setSwappiness(int pid, boolean is_increased) {
+        // desktop: no native process control
+        return false;
+    }
     /**
      * Change this process's argv[0] parameter.  This can be useful to show
      * more descriptive information in things like the 'ps' command.
@@ -770,7 +808,10 @@ public class Process {
      * 
      * {@hide}
      */
-    public static final native void setArgV0(String text);
+    public static final void setArgV0(String text) {
+        // desktop: no native process control
+        
+    }
     /**
      * Kill the process with the given PID.
      * Note that, though this API allows us to request to
@@ -786,16 +827,25 @@ public class Process {
         sendSignal(pid, SIGNAL_KILL);
     }
     /** @hide */
-    public static final native int setUid(int uid);
+    public static final int setUid(int uid) {
+        // desktop: no native process control
+        return 0;
+    }
     /** @hide */
-    public static final native int setGid(int uid);
+    public static final int setGid(int uid) {
+        // desktop: no native process control
+        return 0;
+    }
     /**
      * Send a signal to the given process.
      * 
      * @param pid The pid of the target process.
      * @param signal The signal to send.
      */
-    public static final native void sendSignal(int pid, int signal);
+    public static final void sendSignal(int pid, int signal) {
+        // desktop: no native process control
+        
+    }
     
     /**
      * @hide
@@ -812,20 +862,35 @@ public class Process {
      * your own log, or the Android Illuminati will find you some night and
      * beat you up.
      */
-    public static final native void sendSignalQuiet(int pid, int signal);
+    public static final void sendSignalQuiet(int pid, int signal) {
+        // desktop: no native process control
+        
+    }
     
     /** @hide */
-    public static final native long getFreeMemory();
+    public static final long getFreeMemory() {
+        // desktop: no native process control
+        return ((com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getFreeMemorySize();
+    }
     
     /** @hide */
-    public static final native long getTotalMemory();
+    public static final long getTotalMemory() {
+        // desktop: no native process control
+        return ((com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getTotalMemorySize();
+    }
     
     /** @hide */
-    public static final native void readProcLines(String path,
-            String[] reqFields, long[] outSizes);
+    public static final void readProcLines(String path,
+            String[] reqFields, long[] outSizes) {
+        // desktop: no native process control
+        
+    }
     
     /** @hide */
-    public static final native int[] getPids(String path, int[] lastArray);
+    public static final int[] getPids(String path, int[] lastArray) {
+        // desktop: no native process control
+        return lastArray;
+    }
     
     /** @hide */
     public static final int PROC_TERM_MASK = 0xff;
@@ -851,14 +916,23 @@ public class Process {
     public static final int PROC_OUT_FLOAT = 0x4000;
     
     /** @hide */
-    public static final native boolean readProcFile(String file, int[] format,
-            String[] outStrings, long[] outLongs, float[] outFloats);
+    public static final boolean readProcFile(String file, int[] format,
+            String[] outStrings, long[] outLongs, float[] outFloats) {
+        // desktop: no native process control
+        return false;
+    }
     
     /** @hide */
-    public static final native boolean parseProcLine(byte[] buffer, int startIndex, 
-            int endIndex, int[] format, String[] outStrings, long[] outLongs, float[] outFloats);
+    public static final boolean parseProcLine(byte[] buffer, int startIndex, 
+            int endIndex, int[] format, String[] outStrings, long[] outLongs, float[] outFloats) {
+        // desktop: no native process control
+        return false;
+    }
     /** @hide */
-    public static final native int[] getPidsForCommands(String[] cmds);
+    public static final int[] getPidsForCommands(String[] cmds) {
+        // desktop: no native process control
+        return new int[0];
+    }
     /**
      * Gets the total Pss value for a given process, in bytes.
      * 
@@ -867,7 +941,10 @@ public class Process {
      *  or -1 if the value cannot be determined 
      * @hide
      */
-    public static final native long getPss(int pid);
+    public static final long getPss(int pid) {
+        // desktop: no native process control
+        return 0;
+    }
     /**
      * Specifies the outcome of having started a process.
      * @hide
@@ -888,13 +965,19 @@ public class Process {
      * pid.
      * @hide
      */
-    public static final native int killProcessGroup(int uid, int pid);
+    public static final int killProcessGroup(int uid, int pid) {
+        // desktop: no native process control
+        return 0;
+    }
     /**
      * Remove all process groups.  Expected to be called when ActivityManager
      * is restarted.
      * @hide
      */
-    public static final native void removeAllProcessGroups();
+    public static final void removeAllProcessGroups() {
+        // desktop: no native process control
+        
+    }
     /**
      * Check to see if a thread belongs to a given process. This may require
      * more permissions than apps generally have.
