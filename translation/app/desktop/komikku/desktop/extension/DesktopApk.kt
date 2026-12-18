@@ -108,7 +108,11 @@ object DesktopApk {
             loader.close()
         }
         val jar = jarOf(apk)
-        if (!jar.isFile || jar.lastModified() < stamp) convert(apk, jar)
+        val version = versionOf(jar)
+        if (!jar.isFile || jar.lastModified() < stamp || version.readTextOrNull() != CONVERTER_VERSION) {
+            convert(apk, jar)
+            version.writeText(CONVERTER_VERSION)
+        }
         val loader = ChildFirstURLClassLoader(arrayOf(jar.toURI().toURL()), parent)
         loaders[apk.absolutePath] = stamp to loader
         return loader
@@ -118,16 +122,25 @@ object DesktopApk {
     fun unload(apk: File) {
         loaders.remove(apk.absolutePath)?.second?.close()
         jarOf(apk).delete()
+        versionOf(jarOf(apk)).delete()
     }
 
+    /** Bumped when the conversion changes: jars converted before are converted again. */
+    private const val CONVERTER_VERSION = "2" // 2: R8's removed constructors restored, frames recomputed
+
     private fun jarOf(apk: File) = File(apk.parentFile, apk.nameWithoutExtension + ".jar")
+
+    private fun versionOf(jar: File) = File(jar.parentFile, jar.name + ".version")
+
+    private fun File.readTextOrNull() = takeIf { it.isFile }?.readText()?.trim()
 
     private fun convert(apk: File, jar: File) {
         val tmp = File(jar.parentFile, jar.name + ".part")
         tmp.delete()
         val dex = apk.readBytes() // MultiDexFileReader reads every classes*.dex of the APK
         val handler = BaksmaliBaseDexExceptionHandler()
-        Dex2jar.from(MultiDexFileReader.open(dex))
+        val reader = R8ConstructorFixingReader(MultiDexFileReader.open(dex))
+        Dex2jar.from(reader)
             .withExceptionHandler(handler)
             .reUseReg(false)
             .topoLogicalSort()
@@ -143,7 +156,9 @@ object DesktopApk {
             handler.dump(File(jar.parentFile, apk.nameWithoutExtension + "-dex2jar-error.txt").toPath(), emptyArray())
             logcat(LogPriority.WARN) { "dex2jar reported errors for ${apk.name}" }
         }
+        if (reader.fixedCalls > 0) logcat { "${apk.name}: ${reader.fixedCalls} constructor calls fixed (R8)" }
         BytecodeEditor.fixAndroidClasses(tmp.toPath())
+        StackFrames.recompute(tmp.toPath(), DesktopApk::class.java.classLoader)
         addAssets(apk, tmp)
         jar.delete()
         check(tmp.renameTo(jar)) { "Unable to write ${jar.name}" }
