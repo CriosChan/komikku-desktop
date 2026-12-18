@@ -9,6 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -22,7 +26,10 @@ import androidx.compose.ui.platform.desktopConfiguration
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
+import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowExceptionHandler
+import androidx.compose.ui.window.WindowExceptionHandlerFactory
 import androidx.compose.ui.window.rememberWindowState
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
@@ -37,7 +44,10 @@ import tachiyomi.presentation.core.components.material.DesktopRefreshShortcut
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.collectAsState
 import androidx.compose.runtime.collectAsState as collectAsStateCompose
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import uy.kohesive.injekt.Injekt
+import javax.swing.SwingUtilities
 import uy.kohesive.injekt.api.get
 
 /** The Android locals Komikku's screens read (an Activity provides them on Android). */
@@ -55,21 +65,60 @@ fun ProvideAndroidLocals(content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Error caught while composing/laying out/drawing the window. Like Android relaunching into CrashActivity, the window
+ * is recreated (its scene can't be trusted after that) and opens on Komikku's crash screen.
+ */
+object DesktopWindowCrash {
+    var crash by mutableStateOf<Throwable?>(null)
+    var generation by mutableIntStateOf(0)
+
+    private val recent = ArrayDeque<Long>()
+
+    fun report(throwable: Throwable) {
+        logcat(LogPriority.ERROR, throwable) { "Uncaught error in the window" }
+        val now = System.currentTimeMillis()
+        synchronized(recent) {
+            recent.addLast(now)
+            while (recent.isNotEmpty() && now - recent.first() > 5_000) recent.removeFirst()
+            if (recent.size > 3) {
+                // Even the crash screen fails: don't loop
+                System.err.println("Komikku keeps crashing, exiting")
+                throwable.printStackTrace()
+                kotlin.system.exitProcess(1)
+            }
+        }
+        SwingUtilities.invokeLater {
+            crash = throwable
+            generation++
+        }
+    }
+}
+
 @Composable
 fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
-    Window(
-        onCloseRequest = onCloseRequest,
-        title = "Komikku",
-        state = rememberWindowState(size = initialWindowSize()),
-        // F5: refresh the current screen (what pull-to-refresh does on a touch screen)
-        onPreviewKeyEvent = { event ->
-            event.type == KeyEventType.KeyDown && event.key == Key.F5 && DesktopRefreshShortcut.refresh()
+    val windowState = rememberWindowState(size = initialWindowSize())
+    CompositionLocalProvider(
+        LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory {
+            WindowExceptionHandler(DesktopWindowCrash::report)
         },
     ) {
-        DesktopActivities.window = window
-        ProvideAndroidLocals {
-            TachiyomiTheme {
-                MainContent()
+        key(DesktopWindowCrash.generation) {
+            Window(
+                onCloseRequest = onCloseRequest,
+                title = "Komikku",
+                state = windowState,
+                // F5: refresh the current screen (what pull-to-refresh does on a touch screen)
+                onPreviewKeyEvent = { event ->
+                    event.type == KeyEventType.KeyDown && event.key == Key.F5 && DesktopRefreshShortcut.refresh()
+                },
+            ) {
+                DesktopActivities.window = window
+                ProvideAndroidLocals {
+                    TachiyomiTheme {
+                        MainContent(crash = DesktopWindowCrash.crash)
+                    }
+                }
             }
         }
     }
@@ -89,7 +138,7 @@ private fun initialWindowSize(): DpSize {
 
 /** What MainActivity composes: banners, then the Voyager navigator starting at HomeScreen. */
 @Composable
-private fun MainContent() {
+private fun MainContent(crash: Throwable?) {
     val preferences = remember { Injekt.get<BasePreferences>() }
     val downloadCache = remember { Injekt.get<DownloadCache>() }
     val downloadOnly by preferences.downloadedOnly.collectAsState()
@@ -97,14 +146,14 @@ private fun MainContent() {
     val indexing by downloadCache.isInitializing.collectAsStateCompose()
 
     Navigator(
-        screen = HomeScreen,
+        screen = crash?.let(::DesktopCrashScreen) ?: HomeScreen,
         disposeBehavior = NavigatorDisposeBehavior(disposeNestedNavigators = false, disposeSteps = true),
     ) { navigator ->
         LaunchedEffect(navigator) {
             DesktopActivities.navigator = navigator
             // Reset Incognito Mode on relaunch
             preferences.incognitoMode.set(false)
-            if (!preferences.shownOnboardingFlow.get() && navigator.lastItem !is OnboardingScreen) {
+            if (crash == null && !preferences.shownOnboardingFlow.get() && navigator.lastItem !is OnboardingScreen) {
                 navigator.push(OnboardingScreen())
             }
         }

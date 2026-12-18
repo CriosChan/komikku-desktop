@@ -25,6 +25,12 @@ class DesktopCrashScreen(private val exception: Throwable?) : Screen() {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        CrashScreen(exception = exception, onRestartClick = { navigator.replaceAll(HomeScreen) })
+        CrashScreen(
+            exception = exception,
+            onRestartClick = {
+                DesktopWindowCrash.crash = null
+                navigator.replaceAll(HomeScreen)
+            },
+        )
     }
 }
