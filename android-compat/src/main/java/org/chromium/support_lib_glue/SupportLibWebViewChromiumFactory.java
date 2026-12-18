@@ -34,6 +34,7 @@ public class SupportLibWebViewChromiumFactory implements WebViewProviderFactoryB
     private static final String[] sWebViewSupportedFeatures =
             new String[] {
                 Features.USER_AGENT_METADATA,
+                Features.USER_AGENT_METADATA_FORM_FACTORS,
                 Features.COOKIE_INTERCEPT,
                 Features.JS_INJECTION_IN_FRAME_AND_WORLD,
                 Features.DOCUMENT_START_SCRIPT,

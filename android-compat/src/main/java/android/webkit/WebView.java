@@ -989,6 +989,10 @@ public class WebView extends AbsoluteLayout
     private void checkThread() {
         // Ignore mWebViewThread == null because this can be called during in the super class
         // constructor, before this class's own constructor has even started.
+        // Desktop: every call ends up in Chromium (KCEF), which takes them from any thread. And they come from
+        // several: Compose runs on the EDT, the main Looper on its own thread, and KCEF calls the WebViewClient
+        // (shouldOverrideUrlLoading…) from Chromium's threads, where Komikku reads view.getUrl().
+        if (true) return;
         if (mWebViewThread != null && Looper.myLooper() != mWebViewThread) {
             Throwable throwable = new Throwable(
                     "A WebView method was called on thread '" +
@@ -1354,8 +1358,33 @@ public class WebView extends AbsoluteLayout
 
     @Nullable
     public static PackageInfo getCurrentWebViewPackage() {
-        // Desktop: the WebView is the embedded Chromium (JCEF), not an installed package
-        return null;
+        // Desktop: the WebView is the embedded Chromium (JCEF). Described like Android's WebView package, so that
+        // androidx.webkit's version checks and the app's "WebView version" see it.
+        String version = "144.0.0.0";
+        try {
+            org.cef.CefApp app = org.cef.CefApp.getInstanceIfAny();
+            if (app != null && app.getVersion() != null) {
+                org.cef.CefApp.CefVersion v = app.getVersion();
+                version = v.CHROME_VERSION_MAJOR + ".0." + v.CHROME_VERSION_BUILD + "." + v.CHROME_VERSION_PATCH;
+            }
+        } catch (Throwable ignored) {
+        }
+        String[] parts = version.split("\\.");
+        int code = 0;
+        try {
+            // Chrome's scheme: build * 100000 + patch * 100
+            code = Integer.parseInt(parts[2]) * 100000 + Integer.parseInt(parts[3]) * 100;
+        } catch (RuntimeException ignored) {
+        }
+        PackageInfo info = new PackageInfo();
+        info.packageName = "org.chromium.jcef";
+        info.versionName = version;
+        info.versionCode = code;
+        android.content.pm.ApplicationInfo app = new android.content.pm.ApplicationInfo();
+        app.packageName = info.packageName;
+        app.nonLocalizedLabel = "Chromium (JCEF)";
+        info.applicationInfo = app;
+        return info;
     }
 
     public void onActivityResult(int requestCode, int resultCode, Intent data) {

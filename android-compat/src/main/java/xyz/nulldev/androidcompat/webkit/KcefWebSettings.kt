@@ -473,16 +473,16 @@ class KcefWebSettings : WebSettings() {
                     brands?.map {
                         val fullVersion = fullVersionList?.first { f -> f.brand == it.brand }?.version ?: it.version
                         arrayOf(it.brand, it.version, fullVersion)
-                    },
+                    }?.toTypedArray(), // androidx.webkit casts it to String[][]
                 FULL_VERSION to fullVersion,
                 PLATFORM to platform,
                 PLATFORM_VERSION to platformVersion,
                 ARCHITECTURE to architecture,
                 MODEL to model,
                 MOBILE to mobile,
-                BITNESS to bitness,
+                BITNESS to bitness?.toIntOrNull(), // an Integer for androidx.webkit
                 WOW64 to wow64,
-                FORM_FACTORS to formFactors,
+                FORM_FACTORS to formFactors?.toTypedArray(), // String[] too
             )
 
         companion object {
@@ -521,7 +521,7 @@ class KcefWebSettings : WebSettings() {
                     getString(map, MODEL) ?: default.model,
                     getString(map, PLATFORM) ?: default.platform,
                     getString(map, PLATFORM_VERSION) ?: default.platformVersion,
-                    getString(map, BITNESS) ?: default.bitness,
+                    map[BITNESS]?.toString() ?: default.bitness,
                     brands?.map { UserAgentBrandVersion(it[0], it[1]) },
                     formFactors?.toList(),
                     brands?.map { UserAgentBrandVersion(it[0], it[2]) },

@@ -129,7 +129,8 @@ class KcefWebViewProvider(
     private val settings = KcefWebSettings()
     private var viewClient = WebViewClient()
     private var chromeClient = WebChromeClient()
-    private val renderHandler = RenderHandler()
+    /** Where Chromium paints: dropped while headless, shown by the desktop's WebView composable. */
+    val surface = OffscreenSurface(WIDTH, HEIGHT)
     private val profile = Profile("default", this)
     private val urlHttpMapping: MutableMap<String, String> = mutableMapOf()
     private val mappings: MutableList<FunctionMapping> = mutableListOf()
@@ -163,7 +164,8 @@ class KcefWebViewProvider(
         private const val PRELOAD_PAGE = "about:blank#suwayomipreloadingpage"
 
         private fun findHandler(): Lazy<InitBrowserHandler?> =
-            runCatching { KoinPlatformTools.defaultContext().get() }.getOrNull()?.let { it.inject<InitBrowserHandler>() } ?: lazy { null }
+            // optional: none is registered on desktop
+            lazy { runCatching { KoinPlatformTools.defaultContext().get().getOrNull<InitBrowserHandler>() }.getOrNull() }
 
         // match rules: https://developer.android.com/reference/androidx/webkit/WebViewCompat#addWebMessageListener(android.webkit.WebView,java.lang.String,java.util.Set%3Cjava.lang.String%3E,androidx.webkit.WebViewCompat.WebMessageListener)
         private fun URL.matchesSchemeOnly(pattern: String) = "${this.protocol}://" == pattern
@@ -333,7 +335,19 @@ class KcefWebViewProvider(
         }
     }
 
-    private class DisplayHandler : CefDisplayHandlerAdapter() {
+    @Volatile
+    private var title: String? = null
+
+    private inner class DisplayHandler : CefDisplayHandlerAdapter() {
+        override fun onTitleChange(
+            browser: CefBrowser,
+            title: String?,
+        ) {
+            if (title == null || browser.url == PRELOAD_PAGE) return
+            this@KcefWebViewProvider.title = title
+            handler.post { chromeClient.onReceivedTitle(view, title) }
+        }
+
         override fun onConsoleMessage(
             browser: CefBrowser,
             level: CefSettings.LogSeverity,
@@ -351,6 +365,10 @@ class KcefWebViewProvider(
             url: String,
         ) {
             Log.d(TAG, "Navigate to $url")
+            // the app follows the current page (address bar, back/forward) through the visited history
+            if (frame.isMain && url != PRELOAD_PAGE) {
+                handler.post { viewClient.doUpdateVisitedHistory(view, url, false) }
+            }
         }
 
         override fun onStatusMessage(
@@ -377,7 +395,19 @@ class KcefWebViewProvider(
                 evaluateJavaScript(it.script, it.world)
             }
 
-            handler.post {
+            // The page's cookies (a solved challenge, a login) must be in the app's store when onPageFinished runs
+            backgroundScope.launch {
+                if (isMain) CefCookies.pullFromCef()
+                handler.post { dispatchLoadEnd(url, isMain, httpStatusCode) }
+            }
+        }
+
+        private fun dispatchLoadEnd(
+            url: String,
+            isMain: Boolean,
+            httpStatusCode: Int,
+        ) {
+            run {
                 if (httpStatusCode == 404) {
                     viewClient.onReceivedError(
                         view,
@@ -685,8 +715,13 @@ class KcefWebViewProvider(
 
             // TODO: we should be calling this on the handler, since CEF calls us on its IO thread
             // thus if a client tried to use WebView#loadUrl as the docs suggest, this fails
+            // Like Android: only navigations (frames) go through shouldOverrideUrlLoading, not every resource
+            val isNavigation =
+                request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME ||
+                    request.resourceType == CefRequest.ResourceType.RT_SUB_FRAME
             val cancel =
                 !isInitialLoad &&
+                    isNavigation &&
                     viewClient.shouldOverrideUrlLoading(
                         view,
                         CefWebResourceRequest(request, frame, false, settings.getIncludeCookiesOnIntercept()),
@@ -773,21 +808,6 @@ class KcefWebViewProvider(
         }
     }
 
-    private class RenderHandler : CefRenderHandlerAdapter() {
-        override fun getViewRect(browser: CefBrowser): Rectangle = Rectangle(0, 0, WIDTH, HEIGHT)
-
-        override fun onPaint(
-            browser: CefBrowser,
-            popup: Boolean,
-            dirtyRects: Array<Rectangle>,
-            buffer: ByteBuffer,
-            width: Int,
-            height: Int,
-        ) {
-            // do nothing
-        }
-    }
-
     override fun init(
         javaScriptInterfaces: Map<String, Any>?,
         privateBrowsing: Boolean,
@@ -814,17 +834,20 @@ class KcefWebViewProvider(
                 }
             }
         initHandler?.init(this)
+        // Chromium has its own cookie store: start from the app's cookies (OkHttp's), like Android's shared store
+        CefCookies.pushToCef()
 
         browser =
             kcefClient!!
                 .createBrowser(
                     PRELOAD_PAGE,
-                    CefRendering.CefRenderingWithHandler(renderHandler, JPanel()),
+                    CefRendering.CefRenderingWithHandler(surface, JPanel()),
                     false,
                 ).apply {
                     // NOTE: Without this, we don't seem to be receiving any events
                     createImmediately()
                 }
+        surface.browser = browser
         initLatch.await()
     }
 
@@ -869,6 +892,8 @@ class KcefWebViewProvider(
     ): Array<String> = throw RuntimeException("Stub!")
 
     override fun destroy() {
+        surface.listener = null
+        surface.browser = null
         browser?.dispose()
         browser = null
         kcefClient?.dispose()
@@ -940,18 +965,19 @@ class KcefWebViewProvider(
         Log.d(TAG, "Page loaded from data at base URL $baseUrl")
     }
 
+    // Loads run in order, without blocking the caller: like Android's, where loadUrl is asynchronous. Blocking
+    // deadlocked when a WebViewClient called loadUrl from shouldOverrideUrlLoading (to add headers, as Komikku does),
+    // which runs on Chromium's IO thread here.
+    private val loads = Dispatchers.IO.limitedParallelism(1)
+
     private fun load(url: String) {
-        runBlocking {
-            backgroundScope
-                .launch(Dispatchers.IO) {
-                    setUserAgent()
-                }.join()
-        }
-        // we load the preload page here briefly to ensure isInitialLoad can properly detect this Load* call
-        browser!!.also {
-            it.loadURL(PRELOAD_PAGE)
-            it.stopLoad()
-            it.loadURL(url)
+        val browser = browser ?: return
+        backgroundScope.launch(loads) {
+            setUserAgent()
+            // we load the preload page here briefly to ensure isInitialLoad can properly detect this Load* call
+            browser.loadURL(PRELOAD_PAGE)
+            browser.stopLoad()
+            browser.loadURL(url)
         }
     }
 
@@ -1069,7 +1095,7 @@ class KcefWebViewProvider(
 
     override fun getOriginalUrl(): String = browser!!.url
 
-    override fun getTitle(): String = throw RuntimeException("Stub!")
+    override fun getTitle(): String? = title
 
     override fun getFavicon(): Bitmap = throw RuntimeException("Stub!")
 
