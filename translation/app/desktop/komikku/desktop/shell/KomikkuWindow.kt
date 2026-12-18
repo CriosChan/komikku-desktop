@@ -11,6 +11,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -29,6 +33,7 @@ import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import tachiyomi.presentation.core.components.material.DesktopRefreshShortcut
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.collectAsState
 import androidx.compose.runtime.collectAsState as collectAsStateCompose
@@ -56,6 +61,10 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
         onCloseRequest = onCloseRequest,
         title = "Komikku",
         state = rememberWindowState(size = initialWindowSize()),
+        // F5: refresh the current screen (what pull-to-refresh does on a touch screen)
+        onPreviewKeyEvent = { event ->
+            event.type == KeyEventType.KeyDown && event.key == Key.F5 && DesktopRefreshShortcut.refresh()
+        },
     ) {
         DesktopActivities.window = window
         ProvideAndroidLocals {
