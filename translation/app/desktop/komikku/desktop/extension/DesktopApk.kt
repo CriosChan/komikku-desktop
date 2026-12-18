@@ -42,7 +42,18 @@ object DesktopApk {
                 if (element.parentNode?.nodeName != "application") continue
                 val name = element.getAttribute("android:name").takeIf { it.isNotEmpty() } ?: continue
                 val value = element.getAttribute("android:value")
+                val typed = TYPED_VALUE.matchEntire(value)
                 when {
+                    // apk-parser leaves some typed values raw: {type:data}, like the resource table stores them
+                    typed != null -> {
+                        val data = typed.groupValues[2].toLong().toInt()
+                        when (typed.groupValues[1].toInt()) {
+                            TYPE_FLOAT -> metaData.putFloat(name, java.lang.Float.intBitsToFloat(data))
+                            TYPE_INT_BOOLEAN -> metaData.putBoolean(name, data != 0)
+                            in TYPE_FIRST_INT..TYPE_LAST_INT -> metaData.putInt(name, data)
+                            else -> metaData.putString(name, value)
+                        }
+                    }
                     value.matches(Regex("-?\\d+")) -> metaData.putInt(name, value.toInt())
                     value.matches(Regex("-?\\d+\\.\\d+")) -> metaData.putFloat(name, value.toFloat())
                     else -> metaData.putString(name, value)
@@ -69,6 +80,14 @@ object DesktopApk {
         logcat(LogPriority.ERROR, e) { "Unreadable APK ${apk.name}" }
         null
     }
+
+    private val TYPED_VALUE = Regex("\\{(\\d+):(-?\\d+)}")
+
+    // android.util.TypedValue
+    private const val TYPE_FLOAT = 0x04
+    private const val TYPE_FIRST_INT = 0x10
+    private const val TYPE_INT_BOOLEAN = 0x12
+    private const val TYPE_LAST_INT = 0x1f
 
     /** Signing certificates (v1 to v3 schemes), like PackageInfo.signatures. */
     private fun signatures(apk: File): Array<Signature>? = try {
