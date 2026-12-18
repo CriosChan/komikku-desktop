@@ -215,5 +215,7 @@ private fun MainContent(crash: Throwable?) {
                 DesktopNotificationsOverlay()
             }
         }
+        // Data of the first desktop app, offered once onboarding is done
+        if (crash == null && navigator.lastItem !is OnboardingScreen) LegacyImportDialog()
     }
 }
