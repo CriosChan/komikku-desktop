@@ -17,7 +17,7 @@ RUNTIME_VERSION=${RUNTIME_VERSION:-51}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$ROOT/build/flatpak
 ARCH=$(flatpak --default-arch)
-DIST=$ROOT/app/build/compose/binaries/main-release/app/komikku-desktop
+DIST=$ROOT/build/komikku/app/compose/binaries/main-release/app/komikku-desktop
 
 skip_gradle=false
 install=false
@@ -34,7 +34,7 @@ if ! flatpak info "$RUNTIME//$RUNTIME_VERSION" >/dev/null 2>&1; then
     exit 1
 fi
 
-$skip_gradle || "$ROOT/gradlew" -p "$ROOT" :app:createReleaseDistributable
+$skip_gradle || "$ROOT/gradlew" -p "$ROOT" :komikku-app:createReleaseDistributable
 [ -x "$DIST/bin/komikku-desktop" ] || { echo "Distribution introuvable : $DIST" >&2; exit 1; }
 
 rm -rf "$OUT/app-dir" "$OUT/repo"
@@ -48,7 +48,7 @@ cp -a "$DIST" "$files/lib/komikku-desktop"
 install -Dm755 "$ROOT/flatpak/komikku-desktop.sh" "$files/bin/komikku-desktop"
 install -Dm644 "$ROOT/flatpak/$APP_ID.desktop" "$files/share/applications/$APP_ID.desktop"
 install -Dm644 "$ROOT/flatpak/$APP_ID.metainfo.xml" "$files/share/metainfo/$APP_ID.metainfo.xml"
-install -Dm644 "$ROOT/app/src/main/resources/icon.png" "$files/share/icons/hicolor/128x128/apps/$APP_ID.png"
+install -Dm644 "$ROOT/translation/app/desktop-resources/icon.png" "$files/share/icons/hicolor/128x128/apps/$APP_ID.png"
 
 # Gamepads (/dev/input): --device=input only exists since flatpak 1.15.6, older ones need --device=all.
 if printf '%s\n' 1.15.6 "$(flatpak --version | awk '{print $2}')" | sort -V -C; then

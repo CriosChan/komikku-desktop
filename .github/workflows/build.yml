@@ -22,6 +22,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Komikku itself (translation layer); full history for the build's commit count and date
+          submodules: true
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -35,16 +39,16 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm
 
       - name: package
-        run: ./gradlew --no-daemon :app:packageDistributionForCurrentOS
+        run: ./gradlew --no-daemon :komikku-app:packageDistributionForCurrentOS
 
       - uses: actions/upload-artifact@v5
         with:
           name: komikku-desktop-${{ matrix.name }}
           path: |
-            app/build/compose/binaries/main/deb/*.deb
-            app/build/compose/binaries/main/rpm/*.rpm
-            app/build/compose/binaries/main/msi/*.msi
-            app/build/compose/binaries/main/exe/*.exe
+            build/komikku/app/compose/binaries/main/deb/*.deb
+            build/komikku/app/compose/binaries/main/rpm/*.rpm
+            build/komikku/app/compose/binaries/main/msi/*.msi
+            build/komikku/app/compose/binaries/main/exe/*.exe
           if-no-files-found: error
 
   flatpak:
@@ -57,6 +61,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Komikku itself (translation layer); full history for the build's commit count and date
+          submodules: true
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
