@@ -1,0 +1,14 @@
+--- a/eu/kanade/tachiyomi/data/updater/AppUpdateJob.kt
++++ b/eu/kanade/tachiyomi/data/updater/AppUpdateJob.kt
+@@ -42,6 +42,11 @@
+         private const val TAG = "AppUpdateChecker"
+ 
+         fun setupTask(context: Context) {
++            // desktop: pas d'APK à installer, la tâche n'est jamais programmée
++            if (!updaterEnabled) {
++                WorkManager.getInstance(context).cancelUniqueWork(TAG)
++                return
++            }
+             val constraints = Constraints.Builder()
+                 .setRequiredNetworkType(NetworkType.CONNECTED)
+                 .build()

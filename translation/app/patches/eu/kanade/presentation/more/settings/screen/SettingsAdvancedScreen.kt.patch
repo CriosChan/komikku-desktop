@@ -1,0 +1,96 @@
+--- a/eu/kanade/presentation/more/settings/screen/SettingsAdvancedScreen.kt
++++ b/eu/kanade/presentation/more/settings/screen/SettingsAdvancedScreen.kt
+@@ -155,35 +155,7 @@
+                 title = stringResource(MR.strings.pref_onboarding_guide),
+                 onClick = { navigator.push(OnboardingScreen()) },
+             ),
+-            Preference.PreferenceItem.TextPreference(
+-                title = stringResource(MR.strings.pref_manage_notifications),
+-                onClick = {
+-                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+-                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+-                    }
+-                    context.startActivity(intent)
+-                },
+-            ),
+-            // KMK -->
+-            Preference.PreferenceItem.MultiSelectListPreference(
+-                preference = exhPreferences.appShouldAutoUpdate,
+-                entries = persistentMapOf(
+-                    AppUpdatePolicy.DEVICE_ONLY_ON_WIFI to stringResource(MR.strings.connected_to_wifi),
+-                    AppUpdatePolicy.DEVICE_NETWORK_NOT_METERED to stringResource(MR.strings.network_not_metered),
+-                    AppUpdatePolicy.DEVICE_CHARGING to stringResource(MR.strings.charging),
+-                    AppUpdatePolicy.DISABLE_AUTO_DOWNLOAD to stringResource(KMR.strings.auto_update_app_disable_auto_download),
+-                ),
+-                title = stringResource(KMR.strings.auto_update_app),
+-                subtitle = stringResource(MR.strings.restrictions),
+-                onValueChanged = {
+-                    // Post to event looper to allow the preference to be updated.
+-                    ContextCompat.getMainExecutor(context).execute { AppUpdateJob.setupTask(context) }
+-                    AppUpdateDownloadJob.cancelScheduled(context)
+-                    true
+-                },
+-            ),
+-            // KMK <--
+-            getBackgroundActivityGroup(),
++            // desktop: notifications, mise à jour d'APK et arrière-plan android retirés
+             getDataGroup(),
+             getNetworkGroup(networkPreferences = networkPreferences),
+             getLibraryGroup(libraryPreferences = libraryPreferences),
+@@ -813,55 +785,7 @@
+                     title = stringResource(SYMR.strings.log_level),
+                     subtitle = stringResource(SYMR.strings.log_level_summary),
+                 ),
+-                run {
+-                    var enableEncryptDatabase by rememberSaveable { mutableStateOf(false) }
+-
+-                    if (enableEncryptDatabase) {
+-                        val dismiss = { enableEncryptDatabase = false }
+-                        AlertDialog(
+-                            onDismissRequest = dismiss,
+-                            title = { Text(text = stringResource(SYMR.strings.encrypt_database)) },
+-                            text = {
+-                                Text(
+-                                    text = remember {
+-                                        HtmlCompat.fromHtml(
+-                                            context.stringResource(SYMR.strings.encrypt_database_message),
+-                                            HtmlCompat.FROM_HTML_MODE_COMPACT,
+-                                        ).toAnnotatedString()
+-                                    },
+-                                )
+-                            },
+-                            dismissButton = {
+-                                TextButton(onClick = dismiss) {
+-                                    Text(text = stringResource(MR.strings.action_cancel))
+-                                }
+-                            },
+-                            confirmButton = {
+-                                TextButton(
+-                                    onClick = {
+-                                        dismiss()
+-                                        securityPreferences.encryptDatabase.set(true)
+-                                    },
+-                                ) {
+-                                    Text(text = stringResource(MR.strings.action_ok))
+-                                }
+-                            },
+-                        )
+-                    }
+-                    Preference.PreferenceItem.SwitchPreference(
+-                        preference = securityPreferences.encryptDatabase,
+-                        title = stringResource(SYMR.strings.encrypt_database),
+-                        subtitle = stringResource(SYMR.strings.encrypt_database_subtitle),
+-                        onValueChanged = {
+-                            if (it) {
+-                                enableEncryptDatabase = true
+-                                false
+-                            } else {
+-                                true
+-                            }
+-                        },
+-                    )
+-                },
++                // desktop: pas de SQLCipher, base jamais chiffrée
+                 Preference.PreferenceItem.TextPreference(
+                     title = stringResource(SYMR.strings.open_debug_menu),
+                     subtitle = remember {
