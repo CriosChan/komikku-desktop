@@ -28,7 +28,6 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -54,6 +53,28 @@ object KeyNav {
     var keyboardMode by mutableStateOf(false)
         internal set
 
+    /**
+     * Keys of the full-screen view shown (the reader), for when nothing has the focus: a clicked button that left
+     * the composition takes the focus with it, and the view's own key handler (on its focused node) is no longer
+     * reached.
+     */
+    var screenKeys: ((KeyEvent) -> Boolean)? = null
+
+    internal var moveFocus: ((FocusDirection) -> Boolean)? = null
+
+    /** The window's onKeyEvent: keys nothing focused consumed, including when nothing has the focus. */
+    fun onUnconsumedKey(event: KeyEvent): Boolean {
+        if (event.type != KeyEventType.KeyDown) return false
+        screenKeys?.let { if (event.key != Key.Escape && it(event)) return true }
+        val direction = direction(event) ?: return false
+        keyboardMode = true
+        // In the focused layer: a dialog's own elements, not the content behind it
+        (DesktopActivities.window as? androidx.compose.ui.awt.ComposeWindow)
+            ?.let { SceneFocus.move(it, direction) }
+            ?.let { return it }
+        return moveFocus?.invoke(direction) == true
+    }
+
     fun direction(event: KeyEvent): FocusDirection? {
         if (event.type != KeyEventType.KeyDown || event.isAltPressed || event.isCtrlPressed || event.isMetaPressed ||
             event.isShiftPressed
@@ -76,6 +97,8 @@ fun KeyNavigationRoot(content: @Composable () -> Unit) {
     val focusManager = LocalFocusManager.current
     val root = remember { FocusRequester() }
     var hasFocus by remember { mutableStateOf(false) }
+    // moveFocus() needs a starting point: when nothing has the focus, enter the first focusable element
+    KeyNav.moveFocus = { direction -> if (!hasFocus) root.requestFocus(FocusDirection.Enter) else focusManager.moveFocus(direction) }
     Box(
         Modifier
             .pointerInput(Unit) {
@@ -92,12 +115,6 @@ fun KeyNavigationRoot(content: @Composable () -> Unit) {
             }
             .focusRequester(root)
             .onFocusChanged { hasFocus = it.hasFocus }
-            .onKeyEvent { event ->
-                // Only keys nothing focused consumed
-                val direction = KeyNav.direction(event) ?: return@onKeyEvent false
-                // moveFocus() needs a starting point: the first press enters the first focusable element
-                if (!hasFocus) root.requestFocus(FocusDirection.Enter) else focusManager.moveFocus(direction)
-            }
             .focusRing(MaterialTheme.colorScheme.primary),
     ) {
         content()

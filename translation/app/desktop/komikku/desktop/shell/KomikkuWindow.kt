@@ -140,6 +140,7 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
                 onPreviewKeyEvent = { event ->
                     event.type == KeyEventType.KeyDown && event.key == Key.F5 && DesktopRefreshShortcut.refresh()
                 },
+                onKeyEvent = KeyNav::onUnconsumedKey,
             ) {
                 DesktopActivities.window = window
                 val gamepad by remember { DesktopGamepad.enabled.changes() }.collectAsStateCompose(DesktopGamepad.enabled.get())

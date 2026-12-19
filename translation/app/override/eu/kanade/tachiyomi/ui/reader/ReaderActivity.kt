@@ -281,6 +281,13 @@ class ReaderScreen(
         }
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
+        DisposableEffect(Unit) {
+            val keys = { event: androidx.compose.ui.input.key.KeyEvent ->
+                handleKey(event, host, viewModel) { navigator.pop() }
+            }
+            komikku.desktop.shell.KeyNav.screenKeys = keys
+            onDispose { if (komikku.desktop.shell.KeyNav.screenKeys === keys) komikku.desktop.shell.KeyNav.screenKeys = null }
+        }
 
         Box(
             Modifier
