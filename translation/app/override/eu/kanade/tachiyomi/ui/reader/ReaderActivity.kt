@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.ComposeViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
@@ -550,8 +551,14 @@ class ReaderScreen(
             dualPageSplitEnabled = dualPageSplitPaged,
             doublePages = state.doublePages,
             onClickChapterList = viewModel::openChapterListDialog,
-            onClickPageLayout = {},
-            onClickShiftPage = {},
+            onClickPageLayout = {
+                if (readerPreferences.pageLayout.get() == PagerConfig.PageLayout.AUTOMATIC) {
+                    (state.viewer as? PagerViewer)?.let { it.reloadLayout(!it.config.doublePages, force = true) }
+                } else {
+                    readerPreferences.pageLayout.set(1 - readerPreferences.pageLayout.get())
+                }
+            },
+            onClickShiftPage = { (state.viewer as? PagerViewer)?.shiftDoublePages() },
         )
     }
 }

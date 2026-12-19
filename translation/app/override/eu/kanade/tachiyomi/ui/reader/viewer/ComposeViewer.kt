@@ -112,10 +112,18 @@ abstract class ComposeViewer(val activity: ReaderActivity) : Viewer {
         }
     }
 
+    /** The current page is shown differently (paired or not anymore): tell the reader again. */
+    fun refreshCurrentPage() {
+        (currentItem as? ReaderPage)?.let(::onPageSelected)
+    }
+
+    /** Page shown next to [item] (double pages), if any. */
+    open fun extraPageOf(item: Any): ReaderPage? = null
+
     private fun onPageSelected(page: ReaderPage) {
         if (page is InsertPage) return
         val pages = page.chapter.pages ?: return
-        activity.onPageSelected(page)
+        activity.onPageSelected(page, hasExtraPage = extraPageOf(page) != null)
         // Preload the next chapter within the last 5 pages of the current one
         if (pages.size - page.number < 5 && page.chapter == currentChapter) {
             val last = items.lastOrNull()
