@@ -825,7 +825,11 @@ public class ConnectivityManager {
      */
     @RequiresPermission(android.Manifest.permission.ACCESS_NETWORK_STATE)
     public NetworkInfo getActiveNetworkInfo() {
-        throw new RuntimeException("Stub!");
+        // The computer is assumed online (like the default network's capabilities), on Wi-Fi
+        NetworkInfo info = new NetworkInfo(TYPE_WIFI, 0, "WIFI", "");
+        info.setIsAvailable(true);
+        info.setDetailedState(NetworkInfo.DetailedState.CONNECTED, null, null);
+        return info;
     }
 
     /**

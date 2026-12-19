@@ -83,6 +83,7 @@ public class CustomContext extends Context {
     private Map<String, Object> serviceMap = new HashMap<>();
     {
         serviceMap.put(Context.CONNECTIVITY_SERVICE, ConnectivityManager.INSTANCE);
+        serviceMap.put(Context.WIFI_SERVICE, android.net.wifi.WifiManager.INSTANCE);
         serviceMap.put(Context.POWER_SERVICE, PowerManager.INSTANCE);
         serviceMap.put(Context.NOTIFICATION_SERVICE, android.app.NotificationManager.getInstance());
         serviceMap.put(Context.ALARM_SERVICE, android.app.AlarmManager.INSTANCE);
