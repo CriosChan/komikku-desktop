@@ -449,7 +449,9 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
             val first = lines.indexOfFirst { it.startsWith("app.classpath=") }
             if (first < 0) return@forEach
             val (entries, others) = lines.partition { it.startsWith("app.classpath=") }
-            val jars = entries.map { it.substringAfterLast('/') }.filter { it != "classpath.jar" }
+            // "$APPDIR/x.jar" on Linux/macOS, "$APPDIR\x.jar" on Windows
+            val separator = if (entries.first().contains('\\')) "\\" else "/"
+            val jars = entries.map { it.substringAfterLast('/').substringAfterLast('\\') }.filter { it != "classpath.jar" }
             if (jars.isEmpty()) return@forEach // already done
             // The main jar (this module) stays first; jar names carry a hash after the version: name-version-hash.jar
             val main = jars.first { it.startsWith("${project.name}-") }
@@ -462,7 +464,7 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
                 mainAttributes[Attributes.Name.CLASS_PATH] = sorted.joinToString(" ")
             }
             JarOutputStream(cfg.resolveSibling("classpath.jar").outputStream(), manifest).close()
-            val classpath = listOf("app.classpath=\$APPDIR/classpath.jar")
+            val classpath = listOf("app.classpath=\$APPDIR${separator}classpath.jar")
             cfg.writeText((others.take(first) + classpath + others.drop(first)).joinToString("\n", postfix = "\n"))
         }
     }
