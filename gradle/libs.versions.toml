@@ -28,7 +28,6 @@ lwjgl-sdl = { module = "org.lwjgl:lwjgl-sdl", version.ref = "lwjgl" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-jdk8 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8", version.ref = "coroutines" }
-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 serialization-json-okio = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-okio", version.ref = "serialization" }
 serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-serialization-protobuf", version.ref = "serialization" }
@@ -63,19 +62,15 @@ dex2jar-tools = { module = "de.femtopedia.dex2jar:dex-tools", version.ref = "dex
 apk-parser = "net.dongliu:apk-parser:2.6.10"
 apksig = "com.android.tools.build:apksig:9.5.2"
 axml = "com.github.Aliucord:axml:ed26565eb0"
-xmlpull = "xmlpull:xmlpull:1.1.3.4a"
 appdirs = "ca.gosyer:kotlin-multiplatform-appdirs:2.0.0"
-cache4k = "io.github.reactivecircus.cache4k:cache4k:0.14.0"
 commonscompress = "org.apache.commons:commons-compress:1.28.0"
 junrar = "com.github.junrar:junrar:8.1.2"
-bouncycastle = "org.bouncycastle:bcprov-jdk18on:1.87"
 android-annotations = "androidx.annotation:annotation:1.11.0"
 jackson-annotations = "com.fasterxml.jackson.core:jackson-annotations:2.23"
 rhino = "org.mozilla:rhino:1.9.2"
 settings-core = { module = "com.russhwolf:multiplatform-settings-jvm", version = "1.3.0" }
 settings-serialization = { module = "com.russhwolf:multiplatform-settings-serialization-jvm", version = "1.3.0" }
 icu4j = "com.ibm.icu:icu4j:79.1"
-sort = "com.github.gpanther:java-nat-sort:natural-comparator-1.1"
 
 twelvemonkeys-imageio-core = { module = "com.twelvemonkeys.imageio:imageio-core", version.ref = "twelvemonkeys" }
 twelvemonkeys-imageio-jpeg = { module = "com.twelvemonkeys.imageio:imageio-jpeg", version.ref = "twelvemonkeys" }
@@ -87,8 +82,6 @@ jcef = { module = "org.jetbrains.intellij.deps.jcef:jcef", version.ref = "jcef" 
 sqldelight-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
 
-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
-coil-network = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

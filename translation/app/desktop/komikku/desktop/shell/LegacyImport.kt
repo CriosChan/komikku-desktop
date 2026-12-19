@@ -31,7 +31,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * Data of the first desktop app (app/, "KomikkuDesktop" data folder): its backups are Komikku backups and its
+ * Data of the first desktop app (the former rewrite, "KomikkuDesktop" data folder): its backups are Komikku backups and its
  * downloads use Komikku's folder layout. Offered once: restore its latest backup and copy its downloads. The old
  * folder is only read. Its extensions (converted jars) aren't reusable: the restored library lists the missing
  * sources, to install from the extension stores.

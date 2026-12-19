@@ -342,7 +342,7 @@ compose.desktop {
             isEnabled.set(false)
         }
 
-        // Same package as the first desktop app (app/): installing this one replaces it.
+        // Same package name as the first desktop app (the former rewrite): installing this one replaces it.
         nativeDistributions {
             // Each format is only built on its own OS (jpackage can't cross-package): see .github/workflows/build.yml
             targetFormats(
@@ -378,7 +378,7 @@ compose.desktop {
                 menuGroup = "Graphics"
             }
             windows {
-                iconFile.set(rootProject.file("app/icons/icon.ico"))
+                iconFile.set(rootProject.file("translation/app/icons/icon.ico"))
                 menu = true
                 menuGroup = "Komikku"
                 shortcut = true
@@ -387,7 +387,7 @@ compose.desktop {
                 upgradeUuid = "6f0c3a52-7d1e-4b8a-9a43-2f5f2c1d9e71"
             }
             macOS {
-                iconFile.set(rootProject.file("app/icons/icon.icns"))
+                iconFile.set(rootProject.file("translation/app/icons/icon.icns"))
                 bundleID = "app.komikku.desktop"
                 appCategory = "public.app-category.books"
             }

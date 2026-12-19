@@ -27,8 +27,6 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":android-compat")
 include(":compose-compat")
-include(":core")
-include(":app")
 
 // ---- Translation layer: Komikku's own modules (submodule komikku/), built for the JVM.
 // Each project's directory is the module inside the submodule (sources used as is); its build script and the
