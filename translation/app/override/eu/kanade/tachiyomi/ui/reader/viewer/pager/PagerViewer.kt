@@ -240,13 +240,10 @@ abstract class PagerViewer(
             withFrameNanos { } // after the pager took the new list (its keys changed, it may have moved by itself)
             val target = anchor ?: currentItem
             val index = spreads.indexOfFirst { (first, second) -> first === target || second === target }
-            if (index >= 0 && index != pagerState.currentPage) {
-                pagerState.scrollToPage(index)
-            } else {
-                // same spread index but maybe a new pairing (shift): the shown page is the spread's first one
-                val first = spreads.getOrNull(pagerState.currentPage)?.first
-                if (first != null && first !== currentItem) onItemShown(items.indexOf(first)) else refreshCurrentPage()
-            }
+            if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
+            // new pairing (shift, layout switch): the shown page is the spread's first one, and the counter changes
+            val first = spreads.getOrNull(pagerState.currentPage)?.first
+            if (first != null && first !== currentItem) onItemShown(items.indexOf(first)) else refreshCurrentPage()
         }
         LaunchedEffect(pagerState) {
             snapshotFlow { pagerState.settledPage }
