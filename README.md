@@ -65,6 +65,13 @@ flatpak run app.komikku.KomikkuDesktop
 Le bundle reprend la distribution Compose (application et Java réduit) avec le runtime GNOME. Il ne demande ni
 `flatpak-builder` ni SDK.
 
+### Steam Deck / Steam Frame (gamescope)
+
+Sous gamescope (variables `GAMESCOPE_WAYLAND_DISPLAY`, `SteamDeck=1` ou `SteamGamepadUI=1`), la fenêtre est sans
+bordure et couvre tout l'écran. Sinon, gamescope agrandirait la fenêtre de 1280×860 en gardant ses proportions, avec
+des bandes noires sur les côtés. Pour forcer ce mode ailleurs : `--fullscreen` ou `KOMIKKU_FULLSCREEN=1` ; pour le
+couper : `--windowed` ou `KOMIKKU_FULLSCREEN=0`. La fenêtre a le WM_CLASS `komikku-desktop`.
+
 ### arm64
 
 Le paquet est construit pour l'architecture de la machine qui lance la commande. Pour une version arm64, il suffit

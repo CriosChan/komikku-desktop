@@ -124,7 +124,18 @@ object DesktopWindowCrash {
 
 @Composable
 fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
-    val windowState = rememberWindowState(size = initialWindowSize())
+    val kiosk = LaunchOptions.fullscreen
+    val screen = remember { LaunchOptions.screenBounds() }
+    val windowState =
+        if (kiosk) {
+            // gamescope: covers the screen at (0,0), nothing else would place or size it
+            rememberWindowState(
+                size = DpSize(screen.width.dp, screen.height.dp),
+                position = androidx.compose.ui.window.WindowPosition(screen.x.dp, screen.y.dp),
+            )
+        } else {
+            rememberWindowState(size = initialWindowSize())
+        }
     CompositionLocalProvider(
         LocalWindowExceptionHandlerFactory provides WindowExceptionHandlerFactory {
             WindowExceptionHandler(DesktopWindowCrash::report)
@@ -136,6 +147,8 @@ fun ApplicationScope.KomikkuWindow(onCloseRequest: () -> Unit) {
                 title = "Komikku",
                 icon = androidx.compose.ui.res.painterResource("icon.png"),
                 state = windowState,
+                undecorated = kiosk,
+                resizable = !kiosk,
                 // F5: refresh the current screen (what pull-to-refresh does on a touch screen)
                 onPreviewKeyEvent = { event ->
                     event.type == KeyEventType.KeyDown && event.key == Key.F5 && DesktopRefreshShortcut.refresh()

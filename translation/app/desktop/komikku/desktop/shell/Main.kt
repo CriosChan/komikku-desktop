@@ -99,7 +99,9 @@ fun bootstrap(dataRoot: File) {
     }
 }
 
-fun main() {
+fun main(args: Array<String>) {
+    LaunchOptions.parse(args)
+    LaunchOptions.setWmClass()
     val dataRoot = File(System.getProperty("komikku.desktop.rootDir") ?: AppDirs { appName = "Komikku" }.getUserDataDir())
     // Before anything logs: logback writes <data>/logs/komikku.log
     if (System.getProperty("komikku.desktop.logDir") == null) {
