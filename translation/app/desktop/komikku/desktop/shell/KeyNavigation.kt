@@ -65,6 +65,7 @@ object KeyNav {
     /** The window's onKeyEvent: keys nothing focused consumed, including when nothing has the focus. */
     fun onUnconsumedKey(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return false
+        SceneFocus.ringLayers()
         screenKeys?.let { if (event.key != Key.Escape && it(event)) return true }
         val direction = direction(event) ?: return false
         keyboardMode = true
@@ -97,6 +98,7 @@ fun KeyNavigationRoot(content: @Composable () -> Unit) {
     val focusManager = LocalFocusManager.current
     val root = remember { FocusRequester() }
     var hasFocus by remember { mutableStateOf(false) }
+    SceneFocus.ringColor = MaterialTheme.colorScheme.primary
     // moveFocus() needs a starting point: when nothing has the focus, enter the first focusable element
     KeyNav.moveFocus = { direction -> if (!hasFocus) root.requestFocus(FocusDirection.Enter) else focusManager.moveFocus(direction) }
     Box(
@@ -115,7 +117,7 @@ fun KeyNavigationRoot(content: @Composable () -> Unit) {
             }
             .focusRequester(root)
             .onFocusChanged { hasFocus = it.hasFocus }
-            .focusRing(MaterialTheme.colorScheme.primary),
+            .focusRing(MaterialTheme.colorScheme.primary) { SceneFocus.isMainFocused() },
     ) {
         content()
     }
@@ -125,31 +127,36 @@ fun KeyNavigationRoot(content: @Composable () -> Unit) {
  * Focus group drawing a ring over its focused element while navigating with the keyboard: Material's own focus
  * state layer is too faint to be seen from a couch.
  */
-private fun Modifier.focusRing(color: Color): Modifier = this then FocusRingElement(color)
+/** [active]: whether this group's layer (main content, dialog, popup) is the one that has the keyboard focus. */
+internal fun Modifier.focusRing(color: Color, active: () -> Boolean): Modifier = this then FocusRingElement(color, active)
 
-private data class FocusRingElement(val color: Color) : ModifierNodeElement<FocusRingNode>() {
-    override fun create() = FocusRingNode(color)
+internal data class FocusRingElement(val color: Color, val active: () -> Boolean) : ModifierNodeElement<FocusRingNode>() {
+    override fun create() = FocusRingNode(color, active)
 
     override fun update(node: FocusRingNode) {
         node.color = color
+        node.active = active
         node.invalidateDraw()
     }
 }
 
-private class FocusRingNode(var color: Color) : DelegatingNode(), DrawModifierNode {
+internal class FocusRingNode(var color: Color, var active: () -> Boolean) : DelegatingNode(), DrawModifierNode {
     // A focus group (like Modifier.focusGroup()), which can tell where its focused descendant is
     private val target = delegate(FocusTargetModifierNode(Focusability.Never))
-    private var rect: Rect? = null
+    // State read in draw(): writing it schedules the redraw
+    private var rect by mutableStateOf<Rect?>(null)
 
     override fun onAttach() {
         // Polled: nothing notifies of focus moves inside the group nor of the focused element scrolling. Cheap, and
-        // it only redraws when the ring has to move.
-        coroutineScope.launch {
+        // it only redraws when the ring has to move. On the Swing thread: the node's own dispatcher only runs during a
+        // frame of its layer, and a dialog layer doesn't render any by itself (the ring lagged one key press behind).
+        coroutineScope.launch(kotlinx.coroutines.Dispatchers.Main) {
             while (true) {
-                val r = if (KeyNav.keyboardMode) target.getFocusedRect() else null
+                val r = if (KeyNav.keyboardMode && active()) target.getFocusedRect() else null
                 if (r != rect) {
                     rect = r
                     invalidateDraw()
+                    SceneFocus.requestRedraw()
                 }
                 delay(40)
             }
