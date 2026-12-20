@@ -76,7 +76,10 @@ class JavaSharedPreferences(
         }
     private val preferences = PropertiesSettings(properties)
 
-    private val listeners = mutableMapOf<SharedPreferences.OnSharedPreferenceChangeListener, (String) -> Unit>()
+    // Registered and unregistered from any thread (each Preference.changes() collector adds its own) while another
+    // one notifies: a plain map loses registrations under that race (seen on arm64), and the UI stops updating.
+    private val listeners =
+        java.util.concurrent.ConcurrentHashMap<SharedPreferences.OnSharedPreferenceChangeListener, (String) -> Unit>()
 
     // TODO: 2021-05-29 Need to find a way to get this working with all pref types
     override fun getAll(): MutableMap<String, *> = preferences.keys.associateWith { preferences.getStringOrNull(it) }.toMutableMap()
