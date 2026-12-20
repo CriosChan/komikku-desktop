@@ -73,7 +73,7 @@ object ResourceTable {
         // The owning package first, then the other modules (Android merges their resources)
         for (pkg in listOf(e.pkg) + packages.filter { it != e.pkg }) {
             for (folder in folders(e.type)) {
-                for (ext in listOf("xml", "png", "webp", "jpg", "9.png", "ttf", "otf", "json", "txt", "gif")) {
+                for (ext in listOf("xml", "png", "webp", "jpg", "jpeg", "9.png", "ttf", "otf", "json", "txt", "gif")) {
                     val path = "komikku-res/$pkg/res/$folder/${e.name}.$ext"
                     if (loader.getResource(path) != null) return path
                 }
