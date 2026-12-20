@@ -117,7 +117,10 @@ val generateAppR by tasks.registering(GenerateAndroidR::class) {
             }.files
         },
     )
-    aliasPackages.set(listOf("eu.kanade.tachiyomi.source", "tachiyomi.presentation.core"))
+    // Komikku uses non-transitive R classes: the modules whose resources are merged here get the same R
+    aliasPackages.set(
+        listOf("eu.kanade.tachiyomi.source", "tachiyomi.presentation.core", "tachiyomi.i18n", "com.murgupluoglu.flagkit"),
+    )
     valuesDirs.from(
         listOf("i18n", "i18n-sy", "i18n-kmk").map { rootDir.resolve("komikku/$it/src/commonMain/moko-resources/base") },
     )
@@ -212,7 +215,7 @@ dependencies {
     implementation("cafe.adriel.voyager:voyager-tab-navigator:1.1.0-beta03")
     implementation("cafe.adriel.voyager:voyager-transitions:1.1.0-beta03")
     implementation("com.mohamedrejeb.richeditor:richeditor-compose:1.0.0-rc13")
-    implementation("com.mikepenz:aboutlibraries-compose-m3:13.2.1")
+    implementation("com.mikepenz:aboutlibraries-compose-m3:15.0.3")
 
     // Native gamepad (SDL3). Packages are built on their own OS/arch: only ship that platform's natives.
     implementation(libs.lwjgl.core)

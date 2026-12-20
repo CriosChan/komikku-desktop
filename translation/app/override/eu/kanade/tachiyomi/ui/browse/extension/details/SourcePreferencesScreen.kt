@@ -41,8 +41,11 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.sourcePreferences
+import eu.kanade.tachiyomi.util.system.toast
+import exh.log.xLogE
 import exh.source.EnhancedHttpSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
@@ -78,11 +81,16 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
         var version by remember { mutableIntStateOf(0) }
         val screen = remember(sourceId) {
             (source as? ConfigurableSource)?.let { src ->
+                val context = Injekt.get<android.app.Application>()
                 runCatching {
-                    PreferenceScreen(Injekt.get<android.app.Application>()).also {
+                    PreferenceScreen(context).also {
                         it.sharedPreferences = src.sourcePreferences()
                         src.setupPreferenceScreen(it)
                     }
+                }.onFailure { e ->
+                    // Like Komikku: an extension that fails to build its settings shows its error instead
+                    xLogE("Failed to set up the settings of ${src.name} (${src.lang}, ${src.id})", e)
+                    context.toast(with(context) { e.formattedMessage })
                 }.getOrNull()
             }
         }
