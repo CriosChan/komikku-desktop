@@ -1,0 +1,33 @@
+--- a/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
++++ b/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+@@ -824,6 +824,9 @@
+         if (!incognitoMode && page.status !is Page.State.Error) {
+             readerChapter.chapter.last_page_read = pageIndex
+ 
++            // Desktop: WorkManager starts the sync job right away (no JobScheduler latency), so it is enqueued once
++            // the chapter is saved as read, or it would upload the library from before.
++            var syncChapterRead = false
+             if (readerChapter.pages?.lastIndex == pageIndex ||
+                 // SY -->
+                 (hasExtraPage && readerChapter.pages?.lastIndex?.minus(1) == page.index)
+@@ -833,9 +836,7 @@
+ 
+                 // SY -->
+                 // Check if syncing is enabled for chapter read:
+-                if (isSyncEnabled && syncTriggerOpt.syncOnChapterRead) {
+-                    SyncDataJob.startNow(Injekt.get<Application>())
+-                }
++                syncChapterRead = isSyncEnabled && syncTriggerOpt.syncOnChapterRead
+                 // SY <--
+             }
+ 
+@@ -846,6 +847,9 @@
+                     lastPageRead = readerChapter.chapter.last_page_read.toLong(),
+                 ),
+             )
++            if (syncChapterRead) {
++                SyncDataJob.startNow(Injekt.get<Application>())
++            }
+ 
+             // SY -->
+             // Check if syncing is enabled for chapter open:
