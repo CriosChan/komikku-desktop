@@ -54,8 +54,8 @@ import kotlin.math.sign
  * keyboard ([KeyNav] focus navigation, reader shortcuts):
  * - D-pad / left stick: arrows (repeated while held) — A: Enter — B / Back: Escape — X: Shift+Enter (secondary
  *   action) — Y: B — Start: M (reader menu);
- * - LB / RB: Page Up / Page Down (previous / next page) — LT / RT: Left / Right arrows (repeated while held:
- *   page turns following the reading direction, like the keyboard);
+ * - LB / RB: Left / Right arrows (repeated while held: page turns following the reading direction, like the
+ *   keyboard) — LT / RT: Page Up / Page Down (previous / next page);
  * - right stick: scrolling (webtoon, lists).
  * Only sent while one of the app's windows has the focus.
  */
@@ -200,6 +200,10 @@ object DesktopGamepad {
                 else -> null
             }
         if (direction != null) return direction(direction, down)
+        when (button) {
+            SDL_GAMEPAD_BUTTON_LEFT_SHOULDER -> return direction(KeyEvent.VK_LEFT, down)
+            SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER -> return direction(KeyEvent.VK_RIGHT, down)
+        }
         val (key, modifiers) =
             when (button) {
                 SDL_GAMEPAD_BUTTON_SOUTH -> KeyEvent.VK_ENTER to 0
@@ -207,8 +211,6 @@ object DesktopGamepad {
                 SDL_GAMEPAD_BUTTON_WEST -> KeyEvent.VK_ENTER to InputEvent.SHIFT_DOWN_MASK
                 SDL_GAMEPAD_BUTTON_NORTH -> KeyEvent.VK_B to 0
                 SDL_GAMEPAD_BUTTON_START -> KeyEvent.VK_M to 0
-                SDL_GAMEPAD_BUTTON_LEFT_SHOULDER -> KeyEvent.VK_PAGE_UP to 0
-                SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER -> KeyEvent.VK_PAGE_DOWN to 0
                 else -> return
             }
         postKey(key, modifiers, down)
@@ -222,8 +224,8 @@ object DesktopGamepad {
             SDL_GAMEPAD_AXIS_LEFTX -> stick(value, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT)
             SDL_GAMEPAD_AXIS_LEFTY -> stick(value, KeyEvent.VK_UP, KeyEvent.VK_DOWN)
             SDL_GAMEPAD_AXIS_RIGHTY -> rightStickY = value
-            SDL_GAMEPAD_AXIS_LEFT_TRIGGER -> trigger(axis, KeyEvent.VK_LEFT, value)
-            SDL_GAMEPAD_AXIS_RIGHT_TRIGGER -> trigger(axis, KeyEvent.VK_RIGHT, value)
+            SDL_GAMEPAD_AXIS_LEFT_TRIGGER -> trigger(axis, KeyEvent.VK_PAGE_UP, value)
+            SDL_GAMEPAD_AXIS_RIGHT_TRIGGER -> trigger(axis, KeyEvent.VK_PAGE_DOWN, value)
         }
     }
 
@@ -252,10 +254,10 @@ object DesktopGamepad {
         val isDown = axis in triggers
         if (!isDown && value > TRIGGER_PRESS) {
             triggers += axis
-            direction(key, true)
+            postKey(key, 0, true)
         } else if (isDown && value < TRIGGER_PRESS / 2) {
             triggers -= axis
-            direction(key, false)
+            postKey(key, 0, false)
         }
     }
 

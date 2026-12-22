@@ -84,7 +84,8 @@ de lancer les mêmes commandes sur une machine ou un conteneur arm64.
 - Lecteur : `←`/`→` (selon le sens de lecture), `↑`/`↓`, `Page préc.`/`Page suiv.` et `Espace` changent de page ;
   `N`/`P` chapitre suivant/précédent ; `M` ou `Entrée` menu ; `Échap` quitte.
 - Manette (SDL3) : croix ou stick gauche pour naviguer, A valide, B revient en arrière, X action secondaire,
-  LB/RB page précédente/suivante, Start menu du lecteur. À couper dans Paramètres → Avancé si Steam Input envoie
+  L1/R1 (LB/RB) = flèches gauche/droite (pages selon le sens de lecture), L2/R2 (LT/RT) page précédente/suivante,
+  Start menu du lecteur. À couper dans Paramètres → Avancé si Steam Input envoie
   déjà des touches clavier.
 
 ## Suivre Komikku et Suwayomi
