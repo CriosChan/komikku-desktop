@@ -72,7 +72,7 @@ abstract class ComposeViewer(val activity: ReaderActivity) : Viewer {
             moveToPage(pages[min(chapters.currChapter.requestedPage, pages.lastIndex)], animate = false)
         } else {
             // Keep the reader on the same item when the list around it changes
-            val index = currentItem?.let { newItems.indexOf(it) } ?: -1
+            val index = newItems.indexOfItem(currentItem)
             if (index >= 0) _scrollRequests.tryEmit(ScrollRequest(index, animate = false, keepPosition = true))
         }
     }
@@ -80,7 +80,7 @@ abstract class ComposeViewer(val activity: ReaderActivity) : Viewer {
     override fun moveToPage(page: ReaderPage) = moveToPage(page, animate = true)
 
     fun moveToPage(page: ReaderPage, animate: Boolean) {
-        val index = items.indexOf(page)
+        val index = items.indexOfItem(page)
         if (index != -1) {
             _scrollRequests.tryEmit(ScrollRequest(index, animate))
             if (!animate) onItemShown(index)
@@ -143,7 +143,15 @@ abstract class ComposeViewer(val activity: ReaderActivity) : Viewer {
         else -> item.hashCode().toString()
     }
 
-    val currentIndex: Int get() = currentItem?.let { items.indexOf(it) } ?: -1
+    val currentIndex: Int get() = items.indexOfItem(currentItem)
+
+    /**
+     * Index of [item] in the list. ChapterTransition.equals ignores the direction (without previous nor next
+     * chapter, Prev(chapter, null) == Next(chapter, null)), so the class has to match too: a plain indexOf sent
+     * the last page's "next" to the first item.
+     */
+    protected fun List<Any>.indexOfItem(item: Any?): Int =
+        if (item == null) -1 else indexOfFirst { it === item || (it.javaClass == item.javaClass && it == item) }
 
     open fun moveToNext() = moveToIndex(currentIndex + 1)
 

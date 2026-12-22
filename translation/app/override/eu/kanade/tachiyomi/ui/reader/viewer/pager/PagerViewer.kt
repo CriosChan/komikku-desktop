@@ -202,7 +202,7 @@ abstract class PagerViewer(
 
     private fun moveToSpread(index: Int) {
         val spread = spreads.getOrNull(index) ?: return
-        moveToIndex(items.indexOf(spread.first))
+        moveToIndex(items.indexOfItem(spread.first))
     }
 
     private fun onTap(x: Float, y: Float) {
@@ -243,7 +243,7 @@ abstract class PagerViewer(
             if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
             // new pairing (shift, layout switch): the shown page is the spread's first one, and the counter changes
             val first = spreads.getOrNull(pagerState.currentPage)?.first
-            if (first != null && first !== currentItem) onItemShown(items.indexOf(first)) else refreshCurrentPage()
+            if (first != null && first !== currentItem) onItemShown(items.indexOfItem(first)) else refreshCurrentPage()
         }
         LaunchedEffect(pagerState) {
             snapshotFlow { pagerState.settledPage }
@@ -251,7 +251,7 @@ abstract class PagerViewer(
                 .collect { page ->
                     val spread = currentSpreads.getOrNull(page) ?: return@collect
                     if (!activity.isScrollingThroughPages) activity.hideMenu()
-                    onItemShown(items.indexOf(spread.first))
+                    onItemShown(items.indexOfItem(spread.first))
                 }
         }
 
