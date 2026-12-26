@@ -88,6 +88,9 @@ public final class Icon implements Parcelable {
 
     public void scaleDownIfNecessary(int maxWidth, int maxHeight) {}
 
+    /** Bitmap icons go to shared memory before crossing processes (Notification.Builder.build); in-process here. */
+    public void convertToAshmem() {}
+
     public static Bitmap scaleDownIfNecessary(Bitmap bitmap, int maxWidth, int maxHeight) { return bitmap; }
 
     @Override public int describeContents() { return 0; }
