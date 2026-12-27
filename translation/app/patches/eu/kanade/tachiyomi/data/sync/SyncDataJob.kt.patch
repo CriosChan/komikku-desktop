@@ -1,0 +1,14 @@
+--- a/eu/kanade/tachiyomi/data/sync/SyncDataJob.kt
++++ b/eu/kanade/tachiyomi/data/sync/SyncDataJob.kt
+@@ -119,7 +119,10 @@
+                 .addTag(TAG_JOB)
+                 .addTag(tag)
+                 .build()
+-            context.workManager.enqueueUniqueWork(tag, ExistingWorkPolicy.KEEP, request)
++            // The periodic job is enqueued under TAG_AUTO and stays pending, so with KEEP a one-off run under the
++            // same unique name was dropped: no sync after reading a chapter while a sync interval is set.
++            val name = if (manual) TAG_MANUAL else "$TAG_AUTO:now"
++            context.workManager.enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
+         }
+ 
+         fun stop(context: Context) {
