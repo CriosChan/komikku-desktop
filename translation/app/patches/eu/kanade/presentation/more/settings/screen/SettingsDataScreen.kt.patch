@@ -1,6 +1,6 @@
 --- a/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
 +++ b/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
-@@ -46,6 +46,7 @@
+@@ -48,6 +48,7 @@
  import com.hippo.unifile.UniFile
  import com.journeyapps.barcodescanner.ScanContract
  import com.journeyapps.barcodescanner.ScanOptions
@@ -8,7 +8,7 @@
  import eu.kanade.domain.sync.SyncPreferences
  import eu.kanade.presentation.more.settings.Preference
  import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen.PasswordDialog
-@@ -561,7 +562,8 @@
+@@ -600,7 +601,8 @@
                          entries = persistentMapOf(
                              SyncManager.SyncService.NONE.value to stringResource(MR.strings.off),
                              SyncManager.SyncService.SYNCYOMI.value to stringResource(SYMR.strings.syncyomi),

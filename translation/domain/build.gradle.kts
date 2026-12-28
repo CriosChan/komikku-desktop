@@ -17,7 +17,7 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.serialization.json)
     implementation(libs.serialization.protobuf)
-    implementation("com.github.komikku-app:UniFile:084a54140a")
+    implementation("com.github.komikku-app:UniFile:531a4e1a9d")
     api("app.cash.sqldelight:androidx-paging3-extensions:${libs.versions.sqldelight.get()}")
     compileOnly(libs.compose.runtime)
 }

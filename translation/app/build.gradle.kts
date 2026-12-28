@@ -146,8 +146,8 @@ val generateBuildConfig by tasks.registering(GenerateBuildConfig::class) {
             "APPLICATION_ID" to "String \"app.komikku\"",
             "BUILD_TYPE" to "String \"release\"",
             "DEBUG" to "boolean false",
-            "VERSION_CODE" to "int 82",
-            "VERSION_NAME" to "String \"1.14.2\"",
+            "VERSION_CODE" to "int 84",
+            "VERSION_NAME" to "String \"1.14.3\"",
             "COMMIT_COUNT" to "String \"${git("rev-list", "--count", "HEAD") ?: "0"}\"",
             "COMMIT_SHA" to "String \"${git("rev-parse", "--short", "HEAD") ?: "desktop"}\"",
             "BUILD_TIME" to "String \"$buildTime\"",
@@ -259,7 +259,7 @@ dependencies {
     implementation(libs.serialization.xml)
     implementation(libs.jsoup)
     implementation("com.jakewharton:disklrucache:2.0.2")
-    implementation("com.github.komikku-app:UniFile:084a54140a")
+    implementation("com.github.komikku-app:UniFile:531a4e1a9d")
     implementation("com.squareup.logcat:logcat:0.4")
     implementation("com.elvishew:xlog:1.11.1")
     implementation("com.google.apis:google-api-services-drive:v3-rev20261106-2.9.2")
@@ -356,7 +356,7 @@ compose.desktop {
                 TargetFormat.Dmg,
             )
             packageName = "komikku-desktop"
-            packageVersion = "1.14.2"
+            packageVersion = "1.14.3"
             description = "Komikku manga reader for desktop"
             vendor = "Komikku Desktop"
             licenseFile.set(rootProject.file("LICENSE"))

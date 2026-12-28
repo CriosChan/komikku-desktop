@@ -12,7 +12,7 @@ komikkuModule {
 
 dependencies {
     implementation(libs.jsoup)
-    implementation("com.github.komikku-app:UniFile:084a54140a")
+    implementation("com.github.komikku-app:UniFile:531a4e1a9d")
     implementation(projects.komikkuCoreCommon)
     implementation(libs.komikku.injekt)
 

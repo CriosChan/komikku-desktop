@@ -16,7 +16,7 @@ kotlin {
             implementation(projects.komikkuSourceApi)
             api(projects.komikkuI18n)
             api(projects.komikkuI18nSy)
-            implementation("com.github.komikku-app:UniFile:084a54140a")
+            implementation("com.github.komikku-app:UniFile:531a4e1a9d")
         }
         jvmMain.dependencies {
             implementation(projects.komikkuCoreArchive)

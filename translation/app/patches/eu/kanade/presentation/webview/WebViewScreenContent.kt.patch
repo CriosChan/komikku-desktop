@@ -1,6 +1,6 @@
 --- a/eu/kanade/presentation/webview/WebViewScreenContent.kt
 +++ b/eu/kanade/presentation/webview/WebViewScreenContent.kt
-@@ -112,7 +112,11 @@
+@@ -113,7 +113,11 @@
      // KMK <--
  
      DisposableEffect(Unit) {

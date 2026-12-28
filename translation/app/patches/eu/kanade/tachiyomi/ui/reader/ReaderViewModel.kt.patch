@@ -1,6 +1,6 @@
 --- a/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
 +++ b/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
-@@ -824,6 +824,9 @@
+@@ -850,6 +850,9 @@
          if (!incognitoMode && page.status !is Page.State.Error) {
              readerChapter.chapter.last_page_read = pageIndex
  
@@ -10,7 +10,7 @@
              if (readerChapter.pages?.lastIndex == pageIndex ||
                  // SY -->
                  (hasExtraPage && readerChapter.pages?.lastIndex?.minus(1) == page.index)
-@@ -833,9 +836,7 @@
+@@ -859,9 +862,7 @@
  
                  // SY -->
                  // Check if syncing is enabled for chapter read:
@@ -21,7 +21,7 @@
                  // SY <--
              }
  
-@@ -846,6 +847,9 @@
+@@ -872,6 +873,9 @@
                      lastPageRead = readerChapter.chapter.last_page_read.toLong(),
                  ),
              )
