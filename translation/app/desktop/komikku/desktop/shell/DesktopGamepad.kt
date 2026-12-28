@@ -86,7 +86,8 @@ object DesktopGamepad {
 
     @Synchronized
     fun start(window: Window) {
-        if (running) return
+        // Test instances: don't take the input of the pads plugged in for something else
+        if (running || System.getProperty("komikku.desktop.noGamepad") != null) return
         thread?.join(2000) // previous SDL session still shutting down
         running = true
         thread =
