@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import androidx.annotation.ColorInt
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,6 +36,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ComposeViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.DecodedPage
 import eu.kanade.tachiyomi.ui.reader.viewer.DefaultPageImage
+import eu.kanade.tachiyomi.ui.reader.viewer.PageImage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderTransitionPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
@@ -350,9 +350,8 @@ abstract class PagerViewer(
                         DefaultPageImage(decoded, fillWidth = true)
                     }
                 } else {
-                    Image(
+                    PageImage(
                         decoded.slices[0],
-                        contentDescription = null,
                         contentScale = ContentScale.Fit,
                         alignment = alignment,
                         modifier = Modifier.fillMaxSize(),
@@ -378,9 +377,8 @@ abstract class PagerViewer(
             5 -> ContentScale.None
             else -> ContentScale.Fit
         }
-        Image(
+        PageImage(
             decoded.slices[0],
-            contentDescription = null,
             contentScale = contentScale,
             alignment = Alignment.Center,
             modifier = Modifier.fillMaxSize(),

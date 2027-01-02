@@ -20,7 +20,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
+import komikku.desktop.shell.ImageResampler
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -34,8 +43,6 @@ import logcat.LogPriority
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image as SkiaImage
-import org.jetbrains.skia.Rect
-import org.jetbrains.skia.Surface
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -62,9 +69,7 @@ object ReaderImages {
             val scale = maxDimension.toFloat() / maxOf(image.width, image.height)
             val w = (image.width * scale).toInt().coerceAtLeast(1)
             val h = (image.height * scale).toInt().coerceAtLeast(1)
-            val surface = Surface.makeRasterN32Premul(w, h)
-            surface.canvas.drawImageRect(image, Rect.makeWH(w.toFloat(), h.toFloat()))
-            source = surface.makeImageSnapshot()
+            source = ImageResampler.resample(image, w, h)
         }
         val full = Bitmap.makeFromImage(source)
         if (full.height <= MAX_SLICE) {
@@ -79,6 +84,61 @@ object ReaderImages {
         }
         return DecodedPage(full.width, full.height, slices)
     }
+}
+
+/**
+ * [Image] of a reader page, drawn from a copy resampled to the size it's shown at (see [ImageResampler]) when
+ * it's shrunk: Compose draws bitmaps with a bilinear filter, which makes shrunk pages look pixelated. Computed off the
+ * main thread, the page is drawn as is (cubic filter) meanwhile.
+ */
+@Composable
+fun PageImage(
+    bitmap: ImageBitmap,
+    contentScale: ContentScale,
+    modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.Center,
+) {
+    // produceState keeps its value when its keys change: a copy of another bitmap must not be shown
+    key(bitmap) { PageImageOf(bitmap, contentScale, modifier, alignment) }
+}
+
+@Composable
+private fun PageImageOf(bitmap: ImageBitmap, contentScale: ContentScale, modifier: Modifier, alignment: Alignment) {
+    var target by remember { mutableStateOf(IntSize.Zero) }
+    val resampled by produceState<ImageBitmap?>(null, target) {
+        val size = target
+        value = if (size.width in 1 until bitmap.width && size.height in 1 until bitmap.height) {
+            withContext(Dispatchers.Default) {
+                runCatching {
+                    SkiaImage.makeFromBitmap(bitmap.asSkiaBitmap()).use { source ->
+                        ImageResampler.resample(source, size.width, size.height).use { Bitmap.makeFromImage(it) }
+                    }.asComposeImageBitmap()
+                }.getOrNull()
+            }
+        } else {
+            null
+        }
+    }
+    Image(
+        bitmap = resampled ?: bitmap,
+        contentDescription = null,
+        contentScale = contentScale,
+        alignment = alignment,
+        filterQuality = FilterQuality.High,
+        modifier = modifier.onSizeChanged { layout ->
+            if (layout.width <= 0 || layout.height <= 0) return@onSizeChanged
+            val factor = contentScale.computeScaleFactor(
+                Size(bitmap.width.toFloat(), bitmap.height.toFloat()),
+                Size(layout.width.toFloat(), layout.height.toFloat()),
+            )
+            // Shrunk by less than 10%: the cubic filter is enough
+            target = if (factor.scaleX < 0.9f || factor.scaleY < 0.9f) {
+                IntSize((bitmap.width * factor.scaleX).roundToInt(), (bitmap.height * factor.scaleY).roundToInt())
+            } else {
+                IntSize.Zero
+            }
+        },
+    )
 }
 
 /**
@@ -153,14 +213,13 @@ fun ReaderPageImage(
 @Composable
 fun DefaultPageImage(decoded: DecodedPage, fillWidth: Boolean) {
     if (decoded.slices.size == 1 && !fillWidth) {
-        Image(decoded.slices[0], null, contentScale = ContentScale.Fit)
+        PageImage(decoded.slices[0], contentScale = ContentScale.Fit)
         return
     }
     Column(Modifier.fillMaxWidth()) {
         decoded.slices.forEach { slice ->
-            Image(
+            PageImage(
                 slice,
-                null,
                 contentScale = ContentScale.FillWidth,
                 modifier = Modifier.fillMaxWidth().aspectRatio(slice.width.toFloat() / slice.height),
             )

@@ -238,6 +238,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 add(OkHttpNetworkFetcherFactory(callFactoryLazy::value))
                 // Decoder.Factory
                 add(TachiyomiImageDecoder.Factory())
+                // Desktop: instead of Coil's SkiaImageDecoder, which shrinks covers with nearest-neighbour sampling
+                add(komikku.desktop.shell.ImageResampler.CoilDecoder.Factory())
                 // Fetcher.Factory
                 add(BufferedSourceFetcher.Factory())
                 add(MangaCoverFetcher.MangaCoverFactory(callFactoryLazy))
